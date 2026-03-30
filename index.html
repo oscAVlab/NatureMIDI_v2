@@ -1,10 +1,9 @@
 <!DOCTYPE html>
-
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NatureMIDI</title>
+<title>NatureMIDI - Cosmic Engine</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -32,78 +31,38 @@ input[type="number"]::-webkit-inner-spin-button{-webkit-appearance:none}
 input:focus,select:focus{border-color:var(--accent-border)}
 .btn{background:var(--accent-bg);border:1px solid var(--accent-border);border-radius:4px;padding:4px 10px;color:var(--accent);font-size:11px;cursor:pointer;font-family:inherit;font-weight:500}
 .btn:hover{background:rgba(154,138,255,0.14)}
-.btn:disabled{opacity:0.4;cursor:default}
 .btn-sm{background:transparent;border:1px solid var(--border2);border-radius:3px;padding:2px 5px;color:var(--text2);font-size:10px;cursor:pointer;font-family:inherit}
 .btn-sm:hover{border-color:var(--text3)}
 .btn-sm.active{background:var(--accent-bg);color:var(--accent);border-color:var(--accent-border)}
 .row{display:flex;gap:4px}
 .row-center{display:flex;align-items:center;gap:5px}
-.search-results{background:var(--bg2);border:1px solid var(--border2);border-radius:3px;margin-top:2px;overflow:hidden;position:relative;z-index:10}
+.search-results{background:var(--bg2);border:1px solid var(--border2);border-radius:3px;margin-top:2px;overflow:hidden;position:absolute;z-index:10;width:200px}
 .search-result{padding:4px 8px;cursor:pointer;font-size:11px;border-bottom:1px solid var(--border);color:#B0AFA8}
 .search-result:hover{background:var(--border)}
-#progress-bar{height:3px;background:var(--border);border-radius:1px;cursor:pointer;flex-shrink:0}
-#progress-fill{height:100%;background:var(--accent);border-radius:1px;transition:width 0.08s linear;width:0%}
-.speed-btn{min-width:26px;font-size:9px;text-align:center;padding:2px 3px}
-.speed-btn.active{background:rgba(154,138,255,0.12);color:var(--accent);border-color:rgba(154,138,255,0.25)}
 .slot{background:var(--bg2);border:1px solid var(--border2);border-radius:4px;padding:6px;margin-bottom:4px;position:relative}
 .slot-remove{position:absolute;top:4px;right:5px;font-size:9px;color:var(--text4);cursor:pointer;padding:2px 4px}
 .slot-remove:hover{color:var(--danger)}
-.chart-wrap{flex:1;min-height:50px;max-height:38vh;display:flex;flex-direction:column}
+.chart-wrap{flex:1;min-height:80px;max-height:30vh;display:flex;flex-direction:column;margin-bottom:5px;}
 .chart-header{font-size:10px;margin-bottom:2px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
 .chart-canvas-wrap{flex:1;min-height:0;position:relative}
 .chart-canvas-wrap canvas{position:absolute;top:0;left:0;width:100%;height:100%}
 .empty-state{flex:1;display:flex;align-items:center;justify-content:center;color:var(--text4);font-size:14px;font-family:'Cormorant Garamond',serif}
-#midi-monitor{display:flex;gap:3px;flex-wrap:wrap;border-top:1px solid var(--border);padding-top:3px;flex-shrink:0}
-.midi-tag{font-size:9px;padding:2px 5px;background:var(--bg2);border-radius:3px;color:var(--text2);white-space:nowrap}
-.midi-tag .val{color:var(--accent);font-weight:500}
-.midi-tag .raw{color:var(--text4)}
 .map-card{background:var(--bg3);border-radius:4px;padding:5px 6px;margin-bottom:3px;border:1px solid var(--border)}
-.map-card.disabled{opacity:0.45}
-.tm-grid{display:flex;gap:2px;flex-wrap:wrap;margin-top:2px}
-.tm-btn{min-width:22px;font-size:9px;padding:2px 1px;text-align:center}
-.loop-row{display:flex;align-items:center;gap:4px;margin-top:3px;padding-top:3px;border-top:1px solid var(--border)}
-.loop-mode-btn{font-size:9px;padding:2px 4px}
-.loop-mode-btn.active{color:var(--accent);border-color:var(--accent-border)}
-.slew-wrap{display:flex;align-items:center;gap:4px;margin-top:3px}
-.slew-wrap input[type="range"]{flex:1;height:4px;-webkit-appearance:none;background:var(--border);border-radius:2px;outline:none}
-.slew-wrap input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;border-radius:50%;background:var(--accent);cursor:pointer}
 .info{font-size:10px;color:var(--text3)}
-.info-danger{font-size:10px;color:var(--danger);padding:4px 6px;background:#1C1418;border-radius:3px}
-.stats{font-size:10px;color:var(--text3);border-top:1px solid var(--border);padding-top:5px}
-.zoom-btn{padding:1px 4px;font-size:10px;line-height:14px;min-width:16px;text-align:center}
-.clock-badge{font-size:10px;padding:2px 6px;border-radius:3px;font-weight:500}
-.clock-on{background:rgba(242,166,35,0.15);color:var(--clock);border:1px solid rgba(242,166,35,0.3)}
-.clock-off{background:transparent;color:var(--text4);border:1px solid var(--border2)}
-.follow-btn{font-size:9px;padding:2px 5px}
-.follow-btn.active{background:rgba(242,166,35,0.12);color:var(--clock);border-color:rgba(242,166,35,0.3)}
-.preset-row{display:flex;gap:3px;align-items:center}
-.preset-item{display:flex;align-items:center;gap:3px;padding:3px 6px;background:var(--bg2);border:1px solid var(--border2);border-radius:3px;margin-bottom:2px;cursor:pointer;font-size:10px}
-.preset-item:hover{border-color:var(--accent-border)}
-.preset-item .preset-del{font-size:10px;color:var(--text4);cursor:pointer;margin-left:auto;padding:0 3px}
-.preset-item .preset-del:hover{color:var(--danger)}
 </style>
 </head>
 <body>
 
 <div id="header">
   <h1>NatureMIDI</h1>
-  <!-- Clock display -->
-  <div class="hdr-mid">
-    <span class="clock-badge clock-off" id="clock-badge">EXT CLK: --</span>
-    <span id="bpm-display" style="font-size:11px;color:var(--text3);font-weight:500;min-width:50px">-- BPM</span>
-    <button class="btn-sm follow-btn" id="follow-btn" title="Seguir Start/Stop externo">Follow</button>
-  </div>
   <div class="hdr-right">
-    <span class="midi-lbl">In:</span>
-    <select id="midi-input-select" style="width:100px;font-size:10px;padding:3px 4px"></select>
     <span class="midi-lbl">Out:</span>
-    <select id="midi-output-select" style="width:100px;font-size:10px;padding:3px 4px"></select>
+    <select id="midi-output-select" style="width:120px;font-size:10px;padding:3px 4px"></select>
     <span class="midi-dot" id="midi-dot"></span>
   </div>
 </div>
 
 <div id="app">
-  <!-- Left -->
   <div class="panel panel-left">
     <div>
       <label class="label">Ubicación</label>
@@ -115,71 +74,32 @@ input:focus,select:focus{border-color:var(--accent-border)}
       <div class="info" style="margin-top:1px" id="location-info">Quito (-0.18, -78.47)</div>
     </div>
     <div>
-      <label class="label">Rango</label>
+      <label class="label">Rango Temporal</label>
       <div class="row"><input type="date" id="date-start"><input type="date" id="date-end"></div>
     </div>
     <div class="row">
       <button class="btn" id="fetch-btn" style="flex:1">Obtener datos</button>
       <button class="btn-sm" id="add-slot-btn" title="Agregar slot">+ Slot</button>
     </div>
-    <div id="error-box" style="display:none"></div>
-    <label class="label">Slots</label>
+    <div id="error-box" style="display:none; color:var(--danger); font-size:10px;"></div>
+    
+    <label class="label" style="margin-top:10px">Slots Activos</label>
     <div id="slots-area"></div>
-    <div class="stats" id="data-stats" style="display:none"><div id="stat-hours"></div></div>
-
-```
-<!-- Presets -->
-<div style="border-top:1px solid var(--border);padding-top:5px">
-  <label class="label">Presets</label>
-  <div class="preset-row" style="margin-bottom:4px">
-    <input type="text" id="preset-name" placeholder="Nombre del preset..." style="flex:1">
-    <button class="btn" id="save-preset-btn" style="font-size:10px;padding:3px 8px;white-space:nowrap">Guardar</button>
   </div>
-  <div id="presets-list"></div>
-</div>
-
-<!-- Export -->
-<div id="export-section" style="display:none;border-top:1px solid var(--border);padding-top:4px">
-  <label class="label">Exportar onda</label>
-  <div class="row" style="margin-bottom:3px">
-    <select id="export-slot-select" style="flex:1;font-size:9px;padding:2px 3px"></select>
-  </div>
-  <div class="row" style="margin-bottom:3px;align-items:center">
-    <span style="font-size:9px;color:var(--text3);width:28px">Rango</span>
-    <input type="number" id="export-start" min="0" max="99" value="0" style="width:30px;font-size:10px;text-align:center">
-    <span style="font-size:9px;color:var(--text4)">%—</span>
-    <input type="number" id="export-end" min="1" max="100" value="100" style="width:30px;font-size:10px;text-align:center">
-    <span style="font-size:9px;color:var(--text4)">%</span>
-  </div>
-  <div class="row">
-    <button class="btn" id="export-wav-btn" style="flex:1;font-size:10px;padding:3px 4px">⬇ Wavetable</button>
-    <button class="btn" id="export-json-btn" style="flex:1;font-size:10px;padding:3px 4px">⬇ LFO JSON</button>
-  </div>
-</div>
-```
-
-  </div>
-
-  <!-- Center -->
 
   <div class="panel panel-center">
-    <div class="row-center">
-      <button class="btn" id="play-btn" disabled style="width:26px;padding:3px 0;font-size:9px">▶</button>
-      <button class="btn-sm" id="stop-btn" disabled style="font-size:10px">■</button>
-      <div class="row" style="margin-left:2px" id="speed-btns"></div>
-      <div style="margin-left:auto;font-size:10px;color:var(--text3)" id="playback-info">—</div>
+    <div class="row-center" style="margin-bottom:5px;">
+      <button class="btn" id="play-btn" style="width:26px;padding:3px 0;font-size:9px">▶</button>
+      <button class="btn-sm" id="stop-btn" style="font-size:10px">■</button>
+      <div class="info" style="margin-left:auto" id="playback-info">Generador MIDI Listo</div>
     </div>
-    <div id="progress-bar"><div id="progress-fill"></div></div>
     <div id="charts-area" style="flex:1;display:flex;flex-direction:column;gap:2px;min-height:0">
-      <div class="empty-state" id="empty-state">Configura slots y obtén datos</div>
+      <div class="empty-state" id="empty-state">Configura slots y presiona "Obtener datos"</div>
     </div>
-    <div id="midi-monitor" style="display:none"></div>
   </div>
 
-  <!-- Right -->
-
   <div class="panel panel-right">
-    <label class="label" style="letter-spacing:1.5px">Mapeos MIDI</label>
+    <label class="label" style="letter-spacing:1.5px">Ruteo MIDI CC</label>
     <div id="mappings-area" style="flex:1;overflow-y:auto"></div>
   </div>
 </div>
@@ -188,106 +108,74 @@ input:focus,select:focus{border-color:var(--accent-border)}
 
 <script>
 // ═══════════════════════════════════════════
-// SOURCE CATALOG
+// 1. CONSTANTES Y CATÁLOGO
 // ═══════════════════════════════════════════
-const CATALOG={
-  // CLIMA
-  temperature:{cat:'Clima',label:'Temperatura',unit:'°C',color:'#E8593C',api:'openmeteo',param:'temperature_2m'},
-  apparent_temp:{cat:'Clima',label:'Sensación térmica',unit:'°C',color:'#D04830',api:'openmeteo',param:'apparent_temperature'},
-  humidity:{cat:'Clima',label:'Humedad',unit:'%',color:'#7B93DB',api:'openmeteo',param:'relative_humidity_2m'},
-  dewpoint:{cat:'Clima',label:'Punto de rocío',unit:'°C',color:'#6A82C4',api:'openmeteo',param:'dew_point_2m'},
-  wind_speed:{cat:'Clima',label:'Viento vel.',unit:'km/h',color:'#5DCAA5',api:'openmeteo',param:'wind_speed_10m'},
-  wind_dir:{cat:'Clima',label:'Viento dir.',unit:'°',color:'#4AA88D',api:'openmeteo',param:'wind_direction_10m'},
-  wind_gusts:{cat:'Clima',label:'Ráfagas',unit:'km/h',color:'#3D9278',api:'openmeteo',param:'wind_gusts_10m'},
-  pressure:{cat:'Clima',label:'Presión',unit:'hPa',color:'#8B7EC8',api:'openmeteo',param:'surface_pressure'},
-  cloud_cover:{cat:'Clima',label:'Nubosidad',unit:'%',color:'#9A9790',api:'openmeteo',param:'cloud_cover'},
-  precip:{cat:'Clima',label:'Precipitación',unit:'mm',color:'#4A90D9',api:'openmeteo',param:'precipitation'},
-  snowfall:{cat:'Clima',label:'Nevada',unit:'cm',color:'#D0E4F0',api:'openmeteo',param:'snowfall'},
-  // RADIACIÓN
-  uv_index:{cat:'Radiación',label:'Índice UV',unit:'',color:'#F2A623',api:'openmeteo',param:'uv_index'},
-  solar_rad:{cat:'Radiación',label:'Radiación solar',unit:'W/m²',color:'#FCDE5A',api:'openmeteo',param:'direct_radiation'},
-  diffuse_rad:{cat:'Radiación',label:'Rad. difusa',unit:'W/m²',color:'#EFC94C',api:'openmeteo',param:'diffuse_radiation'},
-  // SUELO
-  soil_temp:{cat:'Suelo',label:'Temp. suelo 0cm',unit:'°C',color:'#A0522D',api:'openmeteo',param:'soil_temperature_0cm'},
-  soil_moisture:{cat:'Suelo',label:'Humedad suelo',unit:'m³/m³',color:'#8B6914',api:'openmeteo',param:'soil_moisture_0_to_1cm'},
-  // OCÉANO
-  wave_height:{cat:'Océano',label:'Altura olas',unit:'m',color:'#2E86AB',api:'openmeteo_marine',param:'wave_height'},
-  wave_period:{cat:'Océano',label:'Período olas',unit:'s',color:'#3A9FBF',api:'openmeteo_marine',param:'wave_period'},
-  // GEOLOGÍA
-  earthquakes:{cat:'Geología',label:'Sismos mag.',unit:'M',color:'#D4533E',api:'usgs_eq',param:'mag'},
-  eq_depth:{cat:'Geología',label:'Sismos prof.',unit:'km',color:'#B5412E',api:'usgs_eq',param:'depth'},
-  // SOLAR / ESPACIO
-  solar_wind:{cat:'Solar',label:'Viento solar',unit:'km/s',color:'#FCDE5A',api:'noaa_sw',param:'speed'},
-  solar_density:{cat:'Solar',label:'Densidad solar',unit:'p/cm³',color:'#EFC94C',api:'noaa_sw',param:'density'},
-  solar_bz:{cat:'Solar',label:'Campo Bz',unit:'nT',color:'#DFB317',api:'noaa_sw_mag',param:'bz'},
-  // ASTROS
-  moon_phase:{cat:'Astros',label:'Fase lunar',unit:'°',color:'#C8BFE7',api:'astro',param:'moon_phase'},
-  moon_altitude:{cat:'Astros',label:'Altitud lunar',unit:'°',color:'#A89DCF',api:'astro',param:'moon_altitude'},
-  sun_altitude:{cat:'Astros',label:'Altitud solar',unit:'°',color:'#FFB347',api:'astro',param:'sun_altitude'},
-  day_length:{cat:'Astros',label:'Duración del día',unit:'h',color:'#FFD700',api:'astro',param:'day_length'},
-  earth_sun_dist:{cat:'Astros',label:'Distancia Tierra-Sol',unit:'AU',color:'#FF8C00',api:'astro',param:'earth_sun_dist'},
-  // RÍOS
-  streamflow:{cat:'Ríos',label:'Caudal USGS',unit:'ft³/s',color:'#3CAEA3',api:'usgs_water',param:'streamflow'},
+const CATALOG = {
+  temperature: { cat:'Clima', label:'Temperatura', color:'#E8593C', param:'temperature_2m' },
+  humidity: { cat:'Clima', label:'Humedad', color:'#7B93DB', param:'relative_humidity_2m' },
+  wind_speed: { cat:'Clima', label:'Viento vel.', color:'#5DCAA5', param:'wind_speed_10m' },
+  uv_index: { cat:'Radiación', label:'Índice UV', color:'#F2A623', param:'uv_index' },
+  solar_rad: { cat:'Radiación', label:'Radiación solar', color:'#FCDE5A', param:'direct_radiation' }
 };
 
-const SLOT_COLORS=['#E8593C','#5DCAA5','#9A8AFF','#F2A623','#7B93DB','#C8BFE7'];
-const SPEEDS=[0.5,1,2,4,8,16,32,64];
-const TIME_MULTS=[1,2,3,4,5,6,7,8,9,10,11,12];
-const MAX_CHART_PTS=200;
-const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+const SLOT_COLORS = ['#E8593C','#5DCAA5','#9A8AFF','#F2A623','#7B93DB'];
+const $ = s => document.querySelector(s);
+let nextSlotId = 1, nextMapId = 100;
 
 // ═══════════════════════════════════════════
-// MOTOR CÓSMICO HÍBRIDO (32Hz Base + Transposición)
+// 2. ESTADO DE LA APP
+// ═══════════════════════════════════════════
+const S = {
+  city: 'Quito', lat: -0.1807, lon: -78.4678,
+  slots: [
+    { id: nextSlotId++, source: 'temperature', color: SLOT_COLORS[0], data: null, viewMin: null, viewMax: null, mappings: [
+        { id: nextMapId++, cc: 1, channel: 1, outMin: 0, outMax: 127, enabled: true }
+    ]}
+  ],
+  playing: false, playhead: 0, playInterval: null,
+  midiAccess: null, midiOutputId: '', charts: {}
+};
+
+// Fechas por defecto (Últimos 7 días)
+const today = new Date(), weekAgo = new Date(today);
+weekAgo.setDate(weekAgo.getDate()-7);
+$('#date-start').value = weekAgo.toISOString().split('T')[0];
+$('#date-end').value = today.toISOString().split('T')[0];
+
+// ═══════════════════════════════════════════
+// 3. MOTOR CÓSMICO HÍBRIDO (Terrestre)
 // ═══════════════════════════════════════════
 function extractHarmonics(dataArray) {
     if (!dataArray || dataArray.length < 2) return 1;
-    // Encontrar el valor medio para usarlo como línea base de "cruce por cero"
     let sum = 0;
     for(let i=0; i<dataArray.length; i++) sum += dataArray[i].value; 
     let mean = sum / dataArray.length;
     
     let crossings = 0;
     let isAbove = dataArray[0].value > mean;
-    
     for(let i=1; i<dataArray.length; i++) {
         let currentlyAbove = dataArray[i].value > mean;
-        if (currentlyAbove !== isAbove) {
-            crossings++;
-            isAbove = currentlyAbove;
-        }
+        if (currentlyAbove !== isAbove) { crossings++; isAbove = currentlyAbove; }
     }
-    // 2 cruces = 1 ciclo completo
     return Math.max(1, Math.round(crossings / 2));
 }
 
 function calculateHybridCosmicData(periodInSeconds, dataArray) {
     if(!periodInSeconds || periodInSeconds <= 0) return null;
-    
-    // 1. Base Normalizada
-    const NORMALIZED_BASE_HZ = 32; // C1
-    
-    // 2. Extracción de la frecuencia de los datos (Picos / Armónicos)
+    const NORMALIZED_BASE_HZ = 32; // C1 (Piso duro)
     const harmonicMultiplier = extractHarmonics(dataArray);
     const harmonicHz = NORMALIZED_BASE_HZ * harmonicMultiplier;
     
-    // 3. Frecuencia Real del Tiempo Seleccionado (El Root)
     let realTimeBaseHz = 1 / periodInSeconds;
-    while (realTimeBaseHz < 30) { // Piso duro en 30 Hz
-        realTimeBaseHz *= 2;
-    }
+    while (realTimeBaseHz < 30) realTimeBaseHz *= 2; 
     
-    // El Ratio de Transposición
     const transpositionRatio = realTimeBaseHz / NORMALIZED_BASE_HZ;
-    
-    // Frecuencias Finales Transpuestas
     const finalRootHz = NORMALIZED_BASE_HZ * transpositionRatio;
     const finalHarmonicHz = harmonicHz * transpositionRatio;
     
-    // 4. Notas MIDI
     const noteNames = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
     const getNote = hz => noteNames[Math.round(69 + 12 * Math.log2(hz / 440)) % 12];
     
-    // 5. Color basado en el armónico final
     let f_light = finalHarmonicHz;
     while (f_light < 400e12) f_light *= 2; 
     const wavelengthNm = (299792458 / f_light) * 1e9;
@@ -310,161 +198,157 @@ function wavelengthToRGB(wl) {
     else if (wl >= 580 && wl < 645) { R = 1.0; G = -(wl - 645) / (645 - 580); B = 0.0; } 
     else if (wl >= 645 && wl <= 780) { R = 1.0; G = 0.0; B = 0.0; } 
     else { R = 0.5; G = 0.5; B = 0.5; } 
-    let intensity = 1.0;
-    if (wl >= 380 && wl < 420) intensity = 0.3 + 0.7 * (wl - 380) / (420 - 380);
-    else if (wl >= 700 && wl <= 780) intensity = 0.3 + 0.7 * (780 - wl) / (780 - 700);
+    let intensity = wl >= 380 && wl < 420 ? 0.3 + 0.7 * (wl - 380) / 40 : (wl >= 700 && wl <= 780 ? 0.3 + 0.7 * (780 - wl) / 80 : 1.0);
     const toHex = c => { const h = Math.round(c * intensity * 255).toString(16); return h.length===1?'0'+h:h; };
     return `#${toHex(R)}${toHex(G)}${toHex(B)}`;
 }
-  
-// ═══════════════════════════════════════════
-// STATE
-// ═══════════════════════════════════════════
-const S={
-  city:'Quito',lat:-0.1807,lon:-78.4678,
-  slots:[
-    {id:1,source:'temperature',color:SLOT_COLORS[0],data:null,viewMin:null,viewMax:null,
-     timeMult:1,loop:false,loopMode:'free',loopBeats:4,
-     playhead:0,
-     mappings:[{id:100,cc:1,channel:1,outMin:0,outMax:127,enabled:true,slew:0,timeMult:1,loopStart:0,loopEnd:100,_sv:null,_ph:0}]},
-    {id:2,source:'wind_speed',color:SLOT_COLORS[1],data:null,viewMin:null,viewMax:null,
-     timeMult:1,loop:false,loopMode:'free',loopBeats:4,
-     playhead:0,
-     mappings:[{id:101,cc:11,channel:1,outMin:0,outMax:127,enabled:true,slew:0,timeMult:1,loopStart:0,loopEnd:100,_sv:null,_ph:0}]},
-  ],
-  playing:false,playbackSpeed:4,globalTick:0,
-  midiAccess:null,midiOutputId:'',midiInputId:'',
-  // Clock
-  extClock:false,extBPM:0,clockTicks:0,lastClockTime:0,clockTimes:[],followExt:false,
-  lastSent:{},charts:{},playInterval:null,nextId:200
-};
 
 // ═══════════════════════════════════════════
-// INIT
+// 4. MOTOR HELIOCÉNTRICO (Astrofísica)
 // ═══════════════════════════════════════════
-const today=new Date(),weekAgo=new Date(today);weekAgo.setDate(weekAgo.getDate()-7);
-$('#date-start').value=fmt(weekAgo);$('#date-end').value=fmt(today);
-function fmt(d){return d.toISOString().split('T')[0]}
-function fmtH(iso){const d=new Date(iso);return d.getDate()+'d'+String(d.getHours()).padStart(2,'0')+'h'}
-
-// ═══════════════════════════════════════════
-// MIDI INIT (inputs + outputs)
-// ═══════════════════════════════════════════
-if(navigator.requestMIDIAccess){
-  navigator.requestMIDIAccess({sysex:false}).then(a=>{S.midiAccess=a;updMIDI();a.onstatechange=updMIDI}).catch(()=>midiErr());
-}else{midiErr()}
-
-function updMIDI(){
-  // Outputs
-  const oSel=$('#midi-output-select'),outs=Array.from(S.midiAccess.outputs.values());
-  oSel.innerHTML='';
-  if(!outs.length){oSel.innerHTML='<option value="">No MIDI</option>';$('#midi-dot').style.background='var(--danger)'}
-  else{outs.forEach(o=>{const op=document.createElement('option');op.value=o.id;op.textContent=o.name;oSel.appendChild(op)});S.midiOutputId=outs[0].id;$('#midi-dot').style.background='#5DCAA5'}
-  // Inputs
-  const iSel=$('#midi-input-select'),ins=Array.from(S.midiAccess.inputs.values());
-  iSel.innerHTML='<option value="">Ninguno</option>';
-  ins.forEach(i=>{const op=document.createElement('option');op.value=i.id;op.textContent=i.name;iSel.appendChild(op)});
-  // Re-bind current input
-  if(S.midiInputId)bindMIDIInput(S.midiInputId);
-}
-function midiErr(){$('#midi-dot').style.background='var(--danger)'}
-
-$('#midi-output-select').addEventListener('change',e=>{S.midiOutputId=e.target.value});
-$('#midi-input-select').addEventListener('change',e=>{
-  // Unbind old
-  if(S.midiInputId&&S.midiAccess){const old=S.midiAccess.inputs.get(S.midiInputId);if(old)old.onmidimessage=null}
-  S.midiInputId=e.target.value;
-  if(S.midiInputId)bindMIDIInput(S.midiInputId);
-  else{S.extClock=false;updClockUI()}
-});
-
-// ═══════════════════════════════════════════
-// MIDI CLOCK RECEPTION
-// ═══════════════════════════════════════════
-function bindMIDIInput(id){
-  const inp=S.midiAccess.inputs.get(id);
-  if(!inp)return;
-  inp.onmidimessage=e=>{
-    const cmd=e.data[0];
-    if(cmd===0xF8){// Clock tick
-      const now=performance.now();
-      S.clockTimes.push(now);
-      if(S.clockTimes.length>48)S.clockTimes.shift();// keep ~2 beats
-      if(S.clockTimes.length>=2){
-        const intervals=[];
-        for(let i=1;i<S.clockTimes.length;i++)intervals.push(S.clockTimes[i]-S.clockTimes[i-1]);
-        const avgInterval=intervals.reduce((a,b)=>a+b,0)/intervals.length;
-        S.extBPM=Math.round(60000/(avgInterval*24));// 24 ticks per beat
-        S.extClock=true;
-        updClockUI();
-      }
-      S.clockTicks++;
-      // Advance playback on clock
-      if(S.playing&&S.extClock){
-        // Every 24 ticks = 1 beat. We advance based on playback speed mapping
-        if(S.clockTicks%6===0){// advance every 6 ticks (4x per beat = 16th note resolution)
-          advancePlayback();
-        }
-      }
-    }
-    else if(cmd===0xFA){// Start
-      if(S.followExt){
-        S.slots.forEach(sl=>sl.playhead=0);
-        S.globalTick=0;S.clockTicks=0;
-        S.playing=true;
-        updatePlayUI();
-      }
-    }
-    else if(cmd===0xFB){// Continue
-      if(S.followExt){S.playing=true;updatePlayUI()}
-    }
-    else if(cmd===0xFC){// Stop
-      if(S.followExt){S.playing=false;updatePlayUI()}
-    }
-  };
+function calculateBirthChord(dateString) {
+    const targetDate = new Date(dateString);
+    const year = targetDate.getUTCFullYear();
+    const springEquinox = new Date(Date.UTC(year, 2, 20)); 
+    let daysSinceEquinox = (targetDate - springEquinox) / (1000 * 60 * 60 * 24);
+    if (daysSinceEquinox < 0) daysSinceEquinox += 365.25;
+    
+    const earthDegrees = (daysSinceEquinox / 365.25) * 360;
+    const rootSemitoneOffset = Math.round((earthDegrees / 360) * 12);
+    const BASE_MIDI_ROOT = 24; // C1 (32.7 Hz)
+    const finalRootMidi = BASE_MIDI_ROOT + (rootSemitoneOffset % 12);
+    
+    const secondsInDay = (targetDate.getUTCHours() * 3600) + (targetDate.getUTCMinutes() * 60);
+    const rotationPercent = secondsInDay / 86400; 
+    const pitchBendCents = Math.round(rotationPercent * 100);
+    
+    const planetPeriods = { Mercury: 88, Venus: 225, Mars: 687, Jupiter: 4333, Saturn: 10759, Uranus: 30688, Neptune: 60182 };
+    const epochDate = new Date(Date.UTC(2000, 0, 1)); 
+    const daysSinceEpoch = (targetDate - epochDate) / (1000 * 60 * 60 * 24);
+    
+    let planetBaseNotes = [];
+    Object.keys(planetPeriods).forEach(planet => {
+        const period = planetPeriods[planet];
+        const orbits = daysSinceEpoch / period;
+        const currentPercent = orbits - Math.floor(orbits);
+        const planetSemitoneOffset = Math.round(currentPercent * 12);
+        const noteMidi = BASE_MIDI_ROOT + (planetSemitoneOffset % 12);
+        planetBaseNotes.push({ name: planet, midi: noteMidi });
+    });
+    
+    return { earthRootMidi: finalRootMidi, pitchBendCents: pitchBendCents, planetBaseNotes: planetBaseNotes };
 }
 
-function updClockUI(){
-  const badge=$('#clock-badge'),bpm=$('#bpm-display');
-  if(S.extClock){
-    badge.className='clock-badge clock-on';badge.textContent='EXT CLK ●';
-    bpm.textContent=S.extBPM+' BPM';bpm.style.color='var(--clock)';
-  }else{
-    badge.className='clock-badge clock-off';badge.textContent='EXT CLK: --';
-    bpm.textContent='-- BPM';bpm.style.color='var(--text3)';
+function applyCosmicSpread(rootMidi, planetNotes, spreadAmount) {
+    const MAX_MIDI_NOTE = 127; 
+    const availableOctaves = Math.floor((MAX_MIDI_NOTE - rootMidi) / 12);
+    const maxOctavesPerPlanet = availableOctaves / planetNotes.length;
+    
+    let spreadChord = planetNotes.map((planet, index) => {
+        let octavesToShift = (index + 1) * maxOctavesPerPlanet * spreadAmount;
+        let semitonesToAdd = Math.round(octavesToShift) * 12;
+        let finalMidi = planet.midi + semitonesToAdd;
+        if (finalMidi > MAX_MIDI_NOTE) finalMidi = MAX_MIDI_NOTE;
+        return { name: planet.name, originalMidi: planet.midi, spreadMidi: finalMidi };
+    });
+    
+    return { subOscillator: rootMidi, planetOscillators: spreadChord };
+}
+
+// ═══════════════════════════════════════════
+// 5. INICIALIZACIÓN MIDI
+// ═══════════════════════════════════════════
+if(navigator.requestMIDIAccess) {
+  navigator.requestMIDIAccess({sysex: false}).then(a => {
+      S.midiAccess = a; updMIDI(); a.onstatechange = updMIDI;
+  }).catch(() => $('#midi-dot').style.background='var(--danger)');
+}
+
+function updMIDI() {
+  const oSel = $('#midi-output-select'), outs = Array.from(S.midiAccess.outputs.values());
+  oSel.innerHTML = '';
+  if(!outs.length) { oSel.innerHTML = '<option value="">No MIDI</option>'; $('#midi-dot').style.background='var(--danger)'; }
+  else { 
+      outs.forEach(o => oSel.innerHTML += `<option value="${o.id}">${o.name}</option>`);
+      S.midiOutputId = outs[0].id; $('#midi-dot').style.background='#5DCAA5';
   }
 }
+$('#midi-output-select').addEventListener('change', e => S.midiOutputId = e.target.value);
 
-// Follow button
-$('#follow-btn').addEventListener('click',()=>{
-  S.followExt=!S.followExt;
-  $('#follow-btn').classList.toggle('active',S.followExt);
-});
-
-// ═══════════════════════════════════════════
-// CITY SEARCH
-// ═══════════════════════════════════════════
-$('#city-search-btn').addEventListener('click',searchCity);
-$('#city-input').addEventListener('keydown',e=>{if(e.key==='Enter')searchCity()});
-async function searchCity(){
-  const q=$('#city-input').value.trim();if(!q)return;$('#city-search-btn').textContent='…';
-  try{const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=es`);const j=await r.json();const box=$('#search-results');box.innerHTML='';
-  if(j.results?.length){const w=document.createElement('div');w.className='search-results';j.results.forEach(r=>{const d=document.createElement('div');d.className='search-result';d.textContent=`${r.name}, ${r.admin1||''} — ${r.country||''}`;d.addEventListener('click',()=>{S.city=`${r.name}, ${r.country||''}`;S.lat=r.latitude;S.lon=r.longitude;$('#city-input').value=r.name;$('#location-info').textContent=`${S.city} (${S.lat.toFixed(2)}, ${S.lon.toFixed(2)})`;box.innerHTML=''});w.appendChild(d)});box.appendChild(w)}}catch{}
-  $('#city-search-btn').textContent='→';
+function sendCC(channel, cc, value) {
+    if(!S.midiAccess || !S.midiOutputId) return;
+    const out = S.midiAccess.outputs.get(S.midiOutputId);
+    if(out) out.send([0xB0 + (channel - 1), cc, value]);
 }
 
 // ═══════════════════════════════════════════
-// SLOTS UI
+// 6. FETCH DE DATOS (OPENMETEO)
 // ═══════════════════════════════════════════
-function renderSlots(){
-  const startD = new Date($('#date-start').value);
-  const endD = new Date($('#date-end').value);
+$('#city-search-btn').addEventListener('click', async () => {
+    const q = $('#city-input').value.trim(); if(!q) return;
+    try {
+        const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=es`);
+        const j = await r.json(); const box = $('#search-results'); box.innerHTML = '';
+        if(j.results?.length) {
+            j.results.forEach(res => {
+                const d = document.createElement('div'); d.className = 'search-result';
+                d.textContent = `${res.name}, ${res.country || ''}`;
+                d.addEventListener('click', () => {
+                    S.lat = res.latitude; S.lon = res.longitude; S.city = res.name;
+                    $('#city-input').value = res.name;
+                    $('#location-info').textContent = `${S.city} (${S.lat.toFixed(2)}, ${S.lon.toFixed(2)})`;
+                    box.innerHTML = '';
+                });
+                box.appendChild(d);
+            });
+        }
+    } catch(e) {}
+});
+
+$('#fetch-btn').addEventListener('click', async () => {
+    const start = $('#date-start').value, end = $('#date-end').value;
+    const params = [...new Set(S.slots.map(s => CATALOG[s.source].param))].join(',');
+    if(!params) return;
+
+    $('#fetch-btn').textContent = 'Cargando...';
+    try {
+        const url = `https://archive-api.open-meteo.com/v1/archive?latitude=${S.lat}&longitude=${S.lon}&start_date=${start}&end_date=${end}&hourly=${params}&timezone=auto`;
+        const res = await fetch(url);
+        const data = await res.json();
+        
+        if(!data.hourly) throw new Error("No hay datos");
+
+        S.slots.forEach(slot => {
+            const param = CATALOG[slot.source].param;
+            if (data.hourly[param]) {
+                const times = data.hourly.time;
+                const vals = data.hourly[param];
+                const formatted = [];
+                for(let i=0; i<times.length; i++) {
+                    if(vals[i] !== null) formatted.push({time: times[i], value: vals[i]});
+                }
+                slot.data = formatted;
+                slot.viewMin = Math.min(...formatted.map(d=>d.value));
+                slot.viewMax = Math.max(...formatted.map(d=>d.value));
+            }
+        });
+        $('#empty-state').style.display = 'none';
+        renderSlots(); renderCharts();
+    } catch (e) {
+        alert("Error al obtener datos. Intenta otro rango de fechas.");
+    }
+    $('#fetch-btn').textContent = 'Obtener datos';
+});
+
+// ═══════════════════════════════════════════
+// 7. RENDERIZADO DE INTERFAZ
+// ═══════════════════════════════════════════
+function renderSlots() {
+  const startD = new Date($('#date-start').value), endD = new Date($('#date-end').value);
   const periodSeconds = (endD.getTime() - startD.getTime()) / 1000;
 
-  const area=$('#slots-area');area.innerHTML='';
-  S.slots.forEach((slot,idx)=>{
-      
-      // Inyectar el análisis híbrido si hay datos cargados
+  const area = $('#slots-area'); area.innerHTML = '';
+  S.slots.forEach((slot, idx) => {
       let infoBadge = '';
       if(slot.data && slot.data.length > 0) {
           const cosmicData = calculateHybridCosmicData(periodSeconds, slot.data);
@@ -476,526 +360,45 @@ function renderSlots(){
           }
       }
 
-      const div=document.createElement('div');div.className='slot';
-      div.style.borderLeft=`2px solid ${slot.color || SLOT_COLORS[idx%SLOT_COLORS.length]}`;
-      if(S.slots.length>1){const rm=document.createElement('span');rm.className='slot-remove';rm.textContent='✕';rm.addEventListener('click',()=>{if(!confirm('¿Borrar este slot?'))return;S.slots=S.slots.filter(s=>s.id!==slot.id);renderSlots();renderMappings()});div.appendChild(rm)}
+      const div = document.createElement('div'); div.className = 'slot';
+      div.style.borderLeft = `2px solid ${slot.color || SLOT_COLORS[idx%SLOT_COLORS.length]}`;
       
-      // Source select
-      const hdr=document.createElement('div');hdr.style.cssText='display:flex;align-items:center;gap:3px;margin-bottom:3px';
+      if(S.slots.length > 1) {
+          const rm = document.createElement('span'); rm.className = 'slot-remove'; rm.textContent = '✕';
+          rm.addEventListener('click', () => {
+              if(!confirm('¿Borrar este slot?')) return;
+              S.slots = S.slots.filter(s => s.id !== slot.id);
+              renderSlots(); renderMappings();
+          });
+          div.appendChild(rm);
+      }
       
-      // Aquí imprimimos la placa de datos cósmicos
-      hdr.innerHTML=`<span style="font-size:10px;color:var(--text4);font-weight:600;width:10px">${idx+1}</span> ${infoBadge}`;
+      const hdr = document.createElement('div'); hdr.style.cssText = 'display:flex;align-items:center;margin-bottom:3px';
+      hdr.innerHTML = `<span style="font-size:10px;font-weight:600;margin-right:5px;">${idx+1}</span> ${infoBadge}`;
       
-      const sel=document.createElement('select');sel.style.cssText='flex:1;font-size:9px;padding:2px 3px';
-      // ... el resto de la función se mantiene igual ...
-    let lastCat='';
-    Object.entries(CATALOG).forEach(([key,src])=>{
-      if(src.cat!==lastCat){const og=document.createElement('optgroup');og.label=src.cat;sel.appendChild(og);lastCat=src.cat}
-      const opt=document.createElement('option');opt.value=key;opt.textContent=src.label;
-      if(key===slot.source)opt.selected=true;
-      sel.lastChild.appendChild(opt);
-    });
-    sel.addEventListener('change',e=>{slot.source=e.target.value;slot.data=null;renderSlots()});
-    hdr.appendChild(sel);div.appendChild(hdr);
-
-    // Time multiplier
-    const tmw=document.createElement('div');
-    tmw.innerHTML='<span style="font-size:9px;color:var(--text3)">Time ×</span>';
-    const tmg=document.createElement('div');tmg.className='tm-grid';
-    TIME_MULTS.forEach(mul=>{
-      const b=document.createElement('button');b.className=`btn-sm tm-btn${slot.timeMult===mul?' active':''}`;
-      b.textContent='×'+mul;
-      if(slot.timeMult===mul){b.style.color=slot.color;b.style.borderColor=slot.color+'60'}
-      b.addEventListener('click',()=>{slot.timeMult=mul;renderSlots()});
-      tmg.appendChild(b);
-    });
-    tmw.appendChild(tmg);div.appendChild(tmw);
-
-    // Loop controls
-    const lr=document.createElement('div');lr.className='loop-row';
-    // Loop toggle
-    const lt=document.createElement('button');lt.className=`btn-sm${slot.loop?' active':''}`;lt.style.fontSize='7px';
-    lt.textContent=slot.loop?'Loop ●':'Loop';
-    lt.addEventListener('click',()=>{slot.loop=!slot.loop;renderSlots()});
-    lr.appendChild(lt);
-    if(slot.loop){
-      // Mode buttons
-      ['free','bpm','quant'].forEach(mode=>{
-        const mb=document.createElement('button');mb.className=`btn-sm loop-mode-btn${slot.loopMode===mode?' active':''}`;
-        mb.textContent=mode==='free'?'Free':mode==='bpm'?'BPM':'Quant';
-        mb.addEventListener('click',()=>{slot.loopMode=mode;renderSlots()});
-        lr.appendChild(mb);
+      const sel = document.createElement('select'); sel.style.cssText = 'flex:1;font-size:9px;margin-top:4px';
+      Object.entries(CATALOG).forEach(([key, src]) => {
+          const opt = document.createElement('option'); opt.value = key; opt.textContent = src.label;
+          if(key === slot.source) opt.selected = true;
+          sel.appendChild(opt);
       });
-      if(slot.loopMode==='bpm'||slot.loopMode==='quant'){
-        const bi=document.createElement('input');bi.type='number';bi.min=1;bi.max=128;bi.value=slot.loopBeats;
-        bi.style.cssText='width:28px;font-size:10px;text-align:center';
-        bi.addEventListener('change',e=>{slot.loopBeats=Number(e.target.value)});
-        lr.appendChild(bi);
-        lr.insertAdjacentHTML('beforeend','<span style="font-size:9px;color:var(--text3)">beats</span>');
-      }
-    }
-    div.appendChild(lr);
-    area.appendChild(div);
+      sel.addEventListener('change', e => { slot.source = e.target.value; slot.data = null; renderSlots(); });
+      
+      div.appendChild(hdr); div.appendChild(sel); area.appendChild(div);
   });
+  renderMappings();
 }
 
-$('#add-slot-btn').addEventListener('click',()=>{
-  if(S.slots.length>=6)return;
-  const idx=S.slots.length;
-  S.slots.push({id:S.nextId++,source:'humidity',color:SLOT_COLORS[idx%SLOT_COLORS.length],data:null,viewMin:null,viewMax:null,timeMult:1,loop:false,loopMode:'free',loopBeats:4,playhead:0,mappings:[{id:S.nextId++,cc:1,channel:1,outMin:0,outMax:127,enabled:true,slew:0,timeMult:1,loopStart:0,loopEnd:100,_sv:null,_ph:0}]});
-  renderSlots();renderMappings();
-});
-
-// ═══════════════════════════════════════════
-// DATA FETCHING
-// ═══════════════════════════════════════════
-$('#fetch-btn').addEventListener('click',fetchAll);
-async function fetchAll(){
-  const btn=$('#fetch-btn');btn.textContent='Cargando…';btn.disabled=true;hideErr();
-  const start=$('#date-start').value,end=$('#date-end').value;
-  const omP=[],marP=[];
-  S.slots.forEach(s=>{const c=CATALOG[s.source];if(c.api==='openmeteo')omP.push({slot:s,param:c.param});if(c.api==='openmeteo_marine')marP.push({slot:s,param:c.param})});
-  try{
-    // Detect if dates are historical (more than 5 days ago) → use archive API
-    const daysAgo=Math.floor((new Date()-new Date(start))/(864e5));
-    const omBase=daysAgo>5?'https://archive-api.open-meteo.com/v1/archive':'https://api.open-meteo.com/v1/forecast';
-    if(omP.length){const ps=[...new Set(omP.map(p=>p.param))];const j=await(await fetch(`${omBase}?latitude=${S.lat}&longitude=${S.lon}&hourly=${ps.join(',')}&start_date=${start}&end_date=${end}&timezone=auto`)).json();if(j.error)throw new Error(j.reason);omP.forEach(({slot,param})=>{slot.data=j.hourly.time.map((t,i)=>({time:t,value:j.hourly[param]?.[i]??null}));autoRange(slot)})}
-    if(marP.length){const ps=[...new Set(marP.map(p=>p.param))];try{const j=await(await fetch(`https://marine-api.open-meteo.com/v1/marine?latitude=${S.lat}&longitude=${S.lon}&hourly=${ps.join(',')}&start_date=${start}&end_date=${end}&timezone=auto`)).json();if(!j.error)marP.forEach(({slot,param})=>{slot.data=j.hourly.time.map((t,i)=>({time:t,value:j.hourly[param]?.[i]??null}));autoRange(slot)})}catch{}}
-    for(const sl of S.slots.filter(s=>CATALOG[s.source].api==='usgs_eq')){const p=CATALOG[sl.source].param;const j=await(await fetch(`https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&starttime=${start}&endtime=${end}&orderby=time`)).json();sl.data=j.features.sort((a,b)=>a.properties.time-b.properties.time).map(f=>({time:new Date(f.properties.time).toISOString(),value:p==='mag'?f.properties.mag:f.geometry.coordinates[2]}));autoRange(sl)}
-    for(const sl of S.slots.filter(s=>CATALOG[s.source].api==='noaa_sw')){const p=CATALOG[sl.source].param;const j=await(await fetch('https://services.swpc.noaa.gov/products/solar-wind/plasma-7-day.json')).json();const pi=p==='speed'?1:2;sl.data=j.slice(1).map(r=>({time:r[0],value:r[pi]!==null?parseFloat(r[pi]):null})).filter(d=>d.value!==null&&!isNaN(d.value));const sd=new Date(start),ed=new Date(end);ed.setDate(ed.getDate()+1);sl.data=sl.data.filter(d=>{const t=new Date(d.time);return t>=sd&&t<=ed});autoRange(sl)}
-    for(const sl of S.slots.filter(s=>CATALOG[s.source].api==='noaa_sw_mag')){const j=await(await fetch('https://services.swpc.noaa.gov/products/solar-wind/mag-7-day.json')).json();sl.data=j.slice(1).map(r=>({time:r[0],value:r[3]!==null?parseFloat(r[3]):null})).filter(d=>d.value!==null&&!isNaN(d.value));const sd=new Date(start),ed=new Date(end);ed.setDate(ed.getDate()+1);sl.data=sl.data.filter(d=>{const t=new Date(d.time);return t>=sd&&t<=ed});autoRange(sl)}
-    for(const sl of S.slots.filter(s=>CATALOG[s.source].api==='astro')){const p=CATALOG[sl.source].param;const sd=new Date(start+'T00:00:00'),ed=new Date(end+'T23:59:59');const pts=[];for(let t=new Date(sd);t<=ed;t.setHours(t.getHours()+1)){let v=0;
-      if(p==='moon_phase')v=moonPhase(t);
-      else if(p==='sun_altitude')v=sunAlt(t,S.lat,S.lon);
-      else if(p==='moon_altitude')v=moonAlt(t,S.lat,S.lon);
-      else if(p==='day_length')v=dayLen(t,S.lat);
-      else if(p==='earth_sun_dist')v=earthSunDist(t);
-      pts.push({time:t.toISOString(),value:v})}sl.data=pts;autoRange(sl)}
-    for(const sl of S.slots.filter(s=>CATALOG[s.source].api==='usgs_water')){try{const j=await(await fetch(`https://waterservices.usgs.gov/nwis/iv/?format=json&sites=09380000&startDT=${start}&endDT=${end}&parameterCd=00060&siteStatus=active`)).json();const ts=j.value?.timeSeries?.[0]?.values?.[0]?.value||[];sl.data=ts.map(v=>({time:v.dateTime,value:parseFloat(v.value)})).filter(d=>!isNaN(d.value));autoRange(sl)}catch{sl.data=[]}}
-
-    S.slots.forEach(sl=>sl.playhead=0);S.globalTick=0;S.playing=false;clearInterval(S.playInterval);
-    renderCharts();renderMappings();updatePlayUI();
-    $('#play-btn').disabled=false;$('#stop-btn').disabled=false;$('#empty-state').style.display='none';
-    const maxLen=Math.max(...S.slots.map(s=>s.data?.length||0));
-    $('#data-stats').style.display='block';$('#stat-hours').textContent=`${maxLen} puntos max`;
-    updateExportUI();
-  }catch(e){showErr(e.message)}
-  btn.textContent='Obtener datos';btn.disabled=false;
-}
-
-function autoRange(sl){if(!sl.data?.length)return;const v=sl.data.map(d=>d.value).filter(v=>v!==null&&!isNaN(v));if(!v.length)return;const mn=Math.min(...v),mx=Math.max(...v),pad=Math.max(1,(mx-mn)*0.1);sl.viewMin=Math.floor(mn-pad);sl.viewMax=Math.ceil(mx+pad)}
-function showErr(m){const b=$('#error-box');b.style.display='block';b.className='info-danger';b.textContent=m}
-function hideErr(){$('#error-box').style.display='none'}
-function moonPhase(d){const k=new Date('2000-01-06T18:14:00Z');return Math.round(((((d-k)/(1000*60*60*24))%29.53+29.53)%29.53)/29.53*3600)/10}
-function sunAlt(d,lat,lon){const J=Math.floor((d-new Date(d.getFullYear(),0,0))/(864e5));const hr=d.getUTCHours()+d.getUTCMinutes()/60+lon/15;const dec=23.45*Math.sin(2*Math.PI*(284+J)/365);const ha=(hr-12)*15;const lr=lat*Math.PI/180,dr=dec*Math.PI/180,hr2=ha*Math.PI/180;return Math.round(Math.asin(Math.sin(lr)*Math.sin(dr)+Math.cos(lr)*Math.cos(dr)*Math.cos(hr2))*1800/Math.PI)/10}
-function moonAlt(d,lat,lon){
-  // Simplified lunar altitude (approximate)
-  const J=Math.floor((d-new Date(d.getFullYear(),0,0))/(864e5));
-  const hr=d.getUTCHours()+d.getUTCMinutes()/60+lon/15;
-  const mp=moonPhase(d)/360;// 0-1 cycle
-  const lunarRA=(mp*360+J*13.176)%360;// moon moves ~13°/day
-  const lunarDec=23.45*Math.sin((lunarRA+90)*Math.PI/180)*0.9;// rough declination
-  const ha=((hr*15)-lunarRA+360)%360;
-  const haR=(ha>180?ha-360:ha)*Math.PI/180;
-  const lr=lat*Math.PI/180,dr=lunarDec*Math.PI/180;
-  return Math.round(Math.asin(Math.sin(lr)*Math.sin(dr)+Math.cos(lr)*Math.cos(dr)*Math.cos(haR))*1800/Math.PI)/10;
-}
-function dayLen(d,lat){
-  const J=Math.floor((d-new Date(d.getFullYear(),0,0))/(864e5));
-  const dec=23.45*Math.sin(2*Math.PI*(284+J)/365);
-  const lr=lat*Math.PI/180,dr=dec*Math.PI/180;
-  const cosHA=-Math.tan(lr)*Math.tan(dr);
-  if(cosHA<-1)return 24;if(cosHA>1)return 0;
-  return Math.round(2*Math.acos(cosHA)*12/Math.PI*100)/100;
-}
-function earthSunDist(d){
-  // Earth-Sun distance in AU (simplified elliptical orbit)
-  const J=Math.floor((d-new Date(d.getFullYear(),0,0))/(864e5));
-  const M=(357.5291+0.98560028*(J-1))*Math.PI/180;
-  return Math.round((1.00014-0.01671*Math.cos(M)-0.00014*Math.cos(2*M))*10000)/10000;
-}
-
-// ═══════════════════════════════════════════
-// CHARTS
-// ═══════════════════════════════════════════
-function ds(data,max){if(!data||data.length<=max)return data;const step=data.length/max;const r=[];for(let i=0;i<max;i++)r.push({...data[Math.round(i*step)]});return r}
-
-function renderCharts(){
-  const area=$('#charts-area');
-  Object.values(S.charts).forEach(c=>c?.destroy());S.charts={};
-  area.querySelectorAll('.chart-wrap').forEach(el=>el.remove());
-  S.slots.forEach(slot=>{
-    if(!slot.data?.length)return;
-    const cat=CATALOG[slot.source];
-    const wrap=document.createElement('div');wrap.className='chart-wrap';
-    const hdr=document.createElement('div');hdr.className='chart-header';
-    hdr.innerHTML=`<span style="color:${slot.color}">${cat.label} <span style="color:var(--text4)">×${slot.timeMult}</span>${slot.loop?' <span style="color:var(--accent)">⟳</span>':''}</span>
-      <div style="display:flex;align-items:center;gap:2px"><span style="color:var(--text3)" id="sv-${slot.id}">—</span>
-      <button class="btn-sm zoom-btn" data-slot="${slot.id}" data-dir="in">+</button>
-      <button class="btn-sm zoom-btn" data-slot="${slot.id}" data-dir="out">−</button>
-      <button class="btn-sm zoom-btn" data-slot="${slot.id}" data-dir="fit" style="font-size:8px">fit</button></div>`;
-    wrap.appendChild(hdr);
-    const cw=document.createElement('div');cw.className='chart-canvas-wrap';
-    const cv=document.createElement('canvas');cv.id=`cc-${slot.id}`;
-    cw.appendChild(cv);wrap.appendChild(cw);area.appendChild(wrap);
-
-    const dd=ds(slot.data,MAX_CHART_PTS);
-    const vals=dd.map(d=>d.value),labels=dd.map(d=>d.time),iv=Math.max(1,Math.floor(dd.length/6));
-    S.charts[slot.id]=new Chart(cv,{
-      type:'line',data:{labels,datasets:[{data:vals,borderColor:slot.color,borderWidth:1.2,pointRadius:0,tension:0.3,fill:false}]},
-      options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false},tooltip:{enabled:false}},
-        scales:{x:{ticks:{callback:(v,i)=>i%iv===0?fmtH(labels[i]):'',color:'#3A3940',font:{size:6},maxRotation:0},grid:{color:'#1E1D2418'}},
-          y:{min:slot.viewMin,max:slot.viewMax,ticks:{color:'#3A3940',font:{size:6},maxTicksLimit:4},grid:{color:'#1E1D2418'}}}},
-      plugins:[{id:'ph',afterDraw(ch){
-        if(!slot.data?.length)return;
-        const ctx=ch.ctx,xA=ch.scales.x,yA=ch.scales.y;
-        const dsLen=dd.length;
-        // Draw loop range bars per mapping
-        const barH=3,barGap=1;
-        slot.mappings.forEach((m,mi)=>{
-          if(!m.enabled||m.loopStart===0&&m.loopEnd===100)return;
-          const x1Pct=m.loopStart/100,x2Pct=m.loopEnd/100;
-          const x1=xA.left+(xA.right-xA.left)*x1Pct;
-          const x2=xA.left+(xA.right-xA.left)*x2Pct;
-          const bY=yA.bottom+2+mi*(barH+barGap);
-          ctx.save();ctx.fillStyle=slot.color+'50';
-          ctx.fillRect(x1,bY,x2-x1,barH);
-          // Start/end markers
-          ctx.fillStyle=slot.color+'90';
-          ctx.fillRect(x1,bY,1,barH);ctx.fillRect(x2-1,bY,1,barH);
-          ctx.restore();
-        });
-        // Playhead line
-        const r=slot.playhead/(slot.data.length-1);const di=Math.round(r*(dsLen-1));
-        const p=ch.getDatasetMeta(0).data[di];if(!p)return;
-        ctx.save();ctx.strokeStyle='#9A8AFF80';ctx.lineWidth=1;ctx.setLineDash([2,2]);
-        ctx.beginPath();ctx.moveTo(p.x,yA.top);ctx.lineTo(p.x,yA.bottom);ctx.stroke();ctx.restore()}}]
-    });
-  });
-  area.querySelectorAll('.zoom-btn').forEach(btn=>{btn.addEventListener('click',()=>{
-    const sl=S.slots.find(s=>s.id===parseInt(btn.dataset.slot));if(!sl?.data)return;
-    const dir=btn.dataset.dir;
-    if(dir==='fit')autoRange(sl);else{const rng=sl.viewMax-sl.viewMin,mid=(sl.viewMin+sl.viewMax)/2,f=dir==='in'?0.6:1.6,nr=Math.max(2,rng*f);sl.viewMin=Math.round(mid-nr/2);sl.viewMax=Math.round(mid+nr/2)}
-    if(S.charts[sl.id]){S.charts[sl.id].options.scales.y.min=sl.viewMin;S.charts[sl.id].options.scales.y.max=sl.viewMax;S.charts[sl.id].update('none')}
-  })});
-}
-
-function updateChartVals(){S.slots.forEach(sl=>{if(!sl.data?.length)return;const p=sl.data[Math.min(sl.playhead,sl.data.length-1)];const el=$(`#sv-${sl.id}`);if(el&&p)el.textContent=p.value!==null?`${p.value.toFixed(1)}${CATALOG[sl.source].unit}`:'—'});Object.values(S.charts).forEach(c=>{if(c)c.draw()})}
-
-// ═══════════════════════════════════════════
-// PLAYBACK ENGINE
-// ═══════════════════════════════════════════
-const sC=$('#speed-btns');
-SPEEDS.forEach(s=>{const b=document.createElement('button');b.className=`btn-sm speed-btn${s===S.playbackSpeed?' active':''}`;b.textContent=s+'x';b.addEventListener('click',()=>{S.playbackSpeed=s;$$('.speed-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');if(S.playing&&!S.extClock)restartPlay()});sC.appendChild(b)});
-
-$('#play-btn').addEventListener('click',()=>{
-  const has=S.slots.some(s=>s.data?.length);if(!has)return;
-  S.playing=!S.playing;
-  if(S.playing&&!S.extClock)startPlay();else if(!S.playing)stopPlay();
-  updatePlayUI();
-});
-$('#stop-btn').addEventListener('click',()=>{S.playing=false;clearInterval(S.playInterval);S.slots.forEach(sl=>sl.playhead=0);S.globalTick=0;updatePlayUI();updateChartVals()});
-$('#progress-bar').addEventListener('click',e=>{
-  const maxLen=Math.max(...S.slots.map(s=>s.data?.length||0));if(!maxLen)return;
-  const rect=e.currentTarget.getBoundingClientRect();const pct=(e.clientX-rect.left)/rect.width;
-  S.slots.forEach(sl=>{if(sl.data)sl.playhead=Math.round(pct*(sl.data.length-1))});
-  updatePlayUI();updateChartVals();sendMIDI();
-});
-
-function advancePlayback(){
-  let anyActive=false;
-  S.slots.forEach(sl=>{
-    if(!sl.data?.length)return;
-    const len=sl.data.length;
-    sl.playhead+=sl.timeMult;
-    if(sl.playhead>=len){
-      if(sl.loop){
-        if(sl.loopMode==='free'){sl.playhead=sl.playhead%len}
-        else{// bpm/quant: loop length based on beats
-          sl.playhead=sl.playhead%len;
-        }
-      }else{sl.playhead=len-1}
-    }
-    if(sl.playhead<len-1)anyActive=true;
-  });
-  sendMIDI();updatePlayUI();updateChartVals();
-  if(!anyActive&&!S.slots.some(s=>s.loop)){S.playing=false;clearInterval(S.playInterval);updatePlayUI()}
-}
-
-function startPlay(){
-  clearInterval(S.playInterval);
-  S.playInterval=setInterval(advancePlayback,Math.round(1000/S.playbackSpeed));
-}
-function stopPlay(){clearInterval(S.playInterval)}
-function restartPlay(){stopPlay();startPlay()}
-
-function updatePlayUI(){
-  $('#play-btn').textContent=S.playing?'❚❚':'▶';
-  const maxLen=Math.max(...S.slots.map(s=>s.data?.length||0));
-  if(maxLen){
-    const maxPh=Math.max(...S.slots.map(s=>s.data?Math.min(s.playhead,s.data.length-1):0));
-    const pct=Math.round((maxPh/(maxLen-1))*100);
-    $('#progress-fill').style.width=pct+'%';
-    $('#playback-info').textContent=`${Math.round(maxPh)+1}/${maxLen} | ${pct}%`;
-  }
-}
-
-// ═══════════════════════════════════════════
-// MIDI SEND + SLEW
-// ═══════════════════════════════════════════
-function mapVal(v,iMin,iMax,oMin,oMax){if(iMax===iMin)return oMin;let n=(v-iMin)/(iMax-iMin);n=Math.max(0,Math.min(1,n));return Math.round(oMin+n*(oMax-oMin))}
-
-function sendMIDI(){
-  if(!S.midiAccess||!S.midiOutputId)return;const out=S.midiAccess.outputs.get(S.midiOutputId);if(!out)return;
-  const dt=S.extClock?(60000/Math.max(1,S.extBPM)/4):1000/S.playbackSpeed;
-  S.lastSent={};
-  S.slots.forEach(sl=>{
-    if(!sl.data?.length)return;const cat=CATALOG[sl.source];const len=sl.data.length;
-    sl.mappings.forEach(m=>{
-      if(!m.enabled)return;
-      // Per-mapping loop range (percentage to indices)
-      const startIdx=Math.floor(len*m.loopStart/100);
-      const endIdx=Math.max(startIdx+1,Math.floor(len*m.loopEnd/100));
-      const rangeLen=endIdx-startIdx;
-      // Per-mapping playhead: advance by mapping timeMult, wrap within range
-      const rawPh=Math.floor(sl.playhead*m.timeMult);
-      const localPh=startIdx+(rawPh%rangeLen+rangeLen)%rangeLen;
-      const val=sl.data[Math.min(localPh,len-1)]?.value;if(val===null||val===undefined||isNaN(val))return;
-      let mapped=mapVal(val,sl.viewMin,sl.viewMax,m.outMin,m.outMax);
-      if(m.slew>0){
-        if(m._sv===null||m._sv===undefined)m._sv=mapped;
-        const maxChg=127/(m.slew/Math.max(1,dt));const diff=mapped-m._sv;
-        if(Math.abs(diff)<=maxChg)m._sv=mapped;else m._sv+=Math.sign(diff)*maxChg;
-        mapped=Math.round(m._sv);
-      }
-      mapped=Math.max(0,Math.min(127,mapped));
-      out.send([0xB0|((m.channel-1)&0x0F),m.cc&0x7F,mapped&0x7F]);
-      S.lastSent[`${sl.id}-${m.id}`]={cc:m.cc,ch:m.channel,val:mapped,raw:val,unit:cat.unit,label:cat.label,color:sl.color,tm:sl.timeMult+'×'+m.timeMult};
-    });
-  });
-  renderMon();
-}
-
-function renderMon(){const mon=$('#midi-monitor'),e=Object.entries(S.lastSent);if(!e.length){mon.style.display='none';return}mon.style.display='flex';mon.innerHTML=e.map(([k,v])=>`<div class="midi-tag"><span style="color:${v.color}">●</span> CC${v.cc} ch${v.ch}: <span class="val">${v.val}</span> <span class="raw">← ${v.raw?.toFixed(1)}${v.unit} ${v.tm}</span></div>`).join('')}
-
-// ═══════════════════════════════════════════
-// MAPPINGS UI
-// ═══════════════════════════════════════════
-function renderMappings(){
-  const area=$('#mappings-area');area.innerHTML='';
-  S.slots.forEach(sl=>{
-    const cat=CATALOG[sl.source];if(!cat)return;
-    const sec=document.createElement('div');sec.style.cssText=`border-bottom:1px solid var(--border);padding-bottom:4px;margin-bottom:3px;border-left:2px solid ${sl.color};padding-left:4px`;
-    const hdr=document.createElement('div');hdr.style.cssText='display:flex;align-items:center;justify-content:space-between;margin-bottom:2px';
-    hdr.innerHTML=`<span style="color:${sl.color};font-size:9px;font-weight:500">${cat.label}</span>`;
-    const ab=document.createElement('button');ab.className='btn-sm';ab.style.fontSize='7px';ab.textContent='+';
-    ab.addEventListener('click',()=>{sl.mappings.push({id:S.nextId++,cc:1,channel:1,outMin:0,outMax:127,enabled:true,slew:0,timeMult:1,loopStart:0,loopEnd:100,_sv:null,_ph:0});renderMappings()});
-    hdr.appendChild(ab);sec.appendChild(hdr);
-
-    sl.mappings.forEach(m=>{
-      const card=document.createElement('div');card.className=`map-card${m.enabled?'':' disabled'}`;
-      const r1=document.createElement('div');r1.style.cssText='display:flex;align-items:center;gap:3px;margin-bottom:2px';
-      const tog=document.createElement('span');tog.style.cssText=`cursor:pointer;font-size:10px;color:${m.enabled?sl.color:'var(--text4)'}`;tog.textContent=m.enabled?'●':'○';
-      tog.addEventListener('click',()=>{m.enabled=!m.enabled;renderMappings()});r1.appendChild(tog);
-      r1.insertAdjacentHTML('beforeend','<span style="font-size:10px;color:var(--text2)">CC</span>');
-      const ccI=document.createElement('input');ccI.type='number';ccI.min=0;ccI.max=127;ccI.value=m.cc;ccI.style.cssText='width:28px;font-size:10px;text-align:center';ccI.addEventListener('change',e=>{m.cc=Number(e.target.value)});r1.appendChild(ccI);
-      r1.insertAdjacentHTML('beforeend','<span style="font-size:10px;color:var(--text2)">Ch</span>');
-      const chI=document.createElement('input');chI.type='number';chI.min=1;chI.max=16;chI.value=m.channel;chI.style.cssText='width:24px;font-size:10px;text-align:center';chI.addEventListener('change',e=>{m.channel=Number(e.target.value)});r1.appendChild(chI);
-      r1.insertAdjacentHTML('beforeend','<span style="font-size:9px;color:var(--text3);margin-left:2px">Out</span>');
-      const oMin=document.createElement('input');oMin.type='number';oMin.min=0;oMin.max=127;oMin.value=m.outMin;oMin.style.cssText='width:24px;font-size:10px;text-align:center';oMin.addEventListener('change',e=>{m.outMin=Number(e.target.value)});r1.appendChild(oMin);
-      const oMax=document.createElement('input');oMax.type='number';oMax.min=0;oMax.max=127;oMax.value=m.outMax;oMax.style.cssText='width:24px;font-size:10px;text-align:center';oMax.addEventListener('change',e=>{m.outMax=Number(e.target.value)});r1.appendChild(oMax);
-      if(sl.mappings.length>1){const rm=document.createElement('span');rm.style.cssText='font-size:9px;color:var(--danger);cursor:pointer;margin-left:auto;padding:0 2px';rm.textContent='✕';rm.addEventListener('click',()=>{if(!confirm('¿Borrar este mapeo?'))return;sl.mappings=sl.mappings.filter(x=>x.id!==m.id);renderMappings()});r1.appendChild(rm)}
-      card.appendChild(r1);
-      // Time multiplier per mapping
-      const tmw=document.createElement('div');tmw.style.marginBottom='2px';
-      tmw.innerHTML='<span style="font-size:9px;color:var(--text3)">Time ×</span>';
-      const tmg=document.createElement('div');tmg.className='tm-grid';
-      TIME_MULTS.forEach(mul=>{const b=document.createElement('button');b.className=`btn-sm tm-btn${m.timeMult===mul?' active':''}`;b.textContent='×'+mul;if(m.timeMult===mul){b.style.color=sl.color;b.style.borderColor=sl.color+'60'}b.addEventListener('click',()=>{m.timeMult=mul;renderMappings()});tmg.appendChild(b)});
-      tmw.appendChild(tmg);card.appendChild(tmw);
-      // Loop range
-      const lrw=document.createElement('div');lrw.style.cssText='display:flex;align-items:center;gap:3px;margin:2px 0';
-      lrw.innerHTML='<span style="font-size:9px;color:var(--text3);width:24px">Range</span>';
-      const lsI=document.createElement('input');lsI.type='number';lsI.min=0;lsI.max=99;lsI.value=m.loopStart;
-      lsI.style.cssText='width:28px;font-size:10px;text-align:center';
-      lsI.addEventListener('change',e=>{m.loopStart=Math.max(0,Math.min(99,Number(e.target.value)));if(m.loopStart>=m.loopEnd)m.loopEnd=m.loopStart+1;renderMappings();renderCharts()});
-      lrw.appendChild(lsI);
-      lrw.insertAdjacentHTML('beforeend','<span style="font-size:9px;color:var(--text4)">%—</span>');
-      const leI=document.createElement('input');leI.type='number';leI.min=1;leI.max=100;leI.value=m.loopEnd;
-      leI.style.cssText='width:28px;font-size:10px;text-align:center';
-      leI.addEventListener('change',e=>{m.loopEnd=Math.max(1,Math.min(100,Number(e.target.value)));if(m.loopEnd<=m.loopStart)m.loopStart=m.loopEnd-1;renderMappings();renderCharts()});
-      lrw.appendChild(leI);
-      lrw.insertAdjacentHTML('beforeend','<span style="font-size:9px;color:var(--text4)">%</span>');
-      card.appendChild(lrw);
-      // Slew
-      const slw=document.createElement('div');slw.className='slew-wrap';
-      slw.innerHTML='<span style="font-size:9px;color:var(--text3);width:20px">Slew</span>';
-      const slR=document.createElement('input');slR.type='range';slR.min=0;slR.max=2000;slR.step=10;slR.value=m.slew;
-      const slV=document.createElement('span');slV.style.cssText='font-size:9px;color:var(--text3);min-width:24px;text-align:right';slV.textContent=m.slew===0?'off':m.slew+'ms';
-      slR.addEventListener('input',e=>{m.slew=Number(e.target.value);slV.textContent=m.slew===0?'off':m.slew+'ms'});
-      slw.appendChild(slR);slw.appendChild(slV);card.appendChild(slw);
-      sec.appendChild(card);
-    });
-    area.appendChild(sec);
-  });
-}
-
-// ═══════════════════════════════════════════
-// EXPORT (Wavetable + LFO)
-// ═══════════════════════════════════════════
-function interpolateArray(data,targetLen){
-  const r=new Float32Array(targetLen);const step=(data.length-1)/(targetLen-1);
-  for(let i=0;i<targetLen;i++){const idx=i*step;const lo=Math.floor(idx),hi=Math.ceil(idx),w=idx-lo;
-    r[i]=hi>=data.length?data[data.length-1]:data[lo]*(1-w)+data[hi]*w}return r;
-}
-
-function createFloat32Wav(samples){
-  const buf=new ArrayBuffer(44+samples.length*4);const v=new DataView(buf);
-  const ws=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
-  ws(0,'RIFF');v.setUint32(4,36+samples.length*4,true);ws(8,'WAVE');ws(12,'fmt ');
-  v.setUint32(16,16,true);v.setUint16(20,3,true);v.setUint16(22,1,true);
-  v.setUint32(24,44100,true);v.setUint32(28,44100*4,true);v.setUint16(32,4,true);v.setUint16(34,32,true);
-  ws(36,'data');v.setUint32(40,samples.length*4,true);
-  let off=44;for(let i=0;i<samples.length;i++,off+=4)v.setFloat32(off,samples[i],true);
-  return new Blob([buf],{type:'audio/wav'});
-}
-
-function triggerDL(blob,fn){const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(u)}
-
-// ═══════════════════════════════════════════
-// PRESETS (localStorage)
-// ═══════════════════════════════════════════
-function serializePreset(){
-  return {
-    city:S.city,lat:S.lat,lon:S.lon,
-    playbackSpeed:S.playbackSpeed,
-    followExt:S.followExt,
-    dateStart:$('#date-start').value,
-    dateEnd:$('#date-end').value,
-    slots:S.slots.map(sl=>({
-      source:sl.source,
-      timeMult:sl.timeMult,
-      loop:sl.loop,loopMode:sl.loopMode,loopBeats:sl.loopBeats,
-      viewMin:sl.viewMin,viewMax:sl.viewMax,
-      mappings:sl.mappings.map(m=>({
-        cc:m.cc,channel:m.channel,outMin:m.outMin,outMax:m.outMax,
-        enabled:m.enabled,slew:m.slew,timeMult:m.timeMult,
-        loopStart:m.loopStart,loopEnd:m.loopEnd
-      }))
-    }))
-  };
-}
-
-function loadPreset(preset){
-  S.city=preset.city||'Quito';S.lat=preset.lat||-0.18;S.lon=preset.lon||-78.47;
-  S.playbackSpeed=preset.playbackSpeed||4;
-  S.followExt=preset.followExt||false;
-  $('#follow-btn').classList.toggle('active',S.followExt);
-  $('#city-input').value=S.city.split(',')[0];
-  $('#location-info').textContent=`${S.city} (${S.lat.toFixed(2)}, ${S.lon.toFixed(2)})`;
-  if(preset.dateStart)$('#date-start').value=preset.dateStart;
-  if(preset.dateEnd)$('#date-end').value=preset.dateEnd;
-  $$('.speed-btn').forEach(b=>{b.classList.toggle('active',parseFloat(b.textContent)===S.playbackSpeed)});
-
-  S.slots=preset.slots.map((ps,i)=>({
-    id:S.nextId++,
-    source:ps.source,
-    color:SLOT_COLORS[i%SLOT_COLORS.length],
-    data:null,viewMin:ps.viewMin,viewMax:ps.viewMax,
-    timeMult:ps.timeMult||1,
-    loop:ps.loop||false,loopMode:ps.loopMode||'free',loopBeats:ps.loopBeats||4,
-    playhead:0,
-    mappings:ps.mappings.map(pm=>({
-      id:S.nextId++,cc:pm.cc,channel:pm.channel,outMin:pm.outMin,outMax:pm.outMax,
-      enabled:pm.enabled,slew:pm.slew||0,timeMult:pm.timeMult||1,
-      loopStart:pm.loopStart||0,loopEnd:pm.loopEnd||100,
-      _sv:null,_ph:0
-    }))
-  }));
-  renderSlots();renderMappings();
-}
-
-function getPresets(){try{return JSON.parse(localStorage.getItem('naturemidi_presets')||'[]')}catch{return[]}}
-function savePresets(list){localStorage.setItem('naturemidi_presets',JSON.stringify(list))}
-
-function renderPresets(){
-  const list=getPresets(),area=$('#presets-list');area.innerHTML='';
-  list.forEach((p,i)=>{
-    const div=document.createElement('div');div.className='preset-item';
-    const name=document.createElement('span');name.textContent=p.name;name.style.cssText='flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
-    const info=document.createElement('span');info.style.cssText='font-size:10px;color:var(--text4)';
-    info.textContent=`${p.data.slots.length} slots`;
-    const del=document.createElement('span');del.className='preset-del';del.textContent='✕';
-    del.addEventListener('click',e=>{e.stopPropagation();if(!confirm(`¿Borrar preset "${p.name}"?`))return;const l=getPresets();l.splice(i,1);savePresets(l);renderPresets()});
-    div.addEventListener('click',()=>{loadPreset(p.data);renderPresets()});
-    div.appendChild(name);div.appendChild(info);div.appendChild(del);
-    area.appendChild(div);
-  });
-}
-
-$('#save-preset-btn').addEventListener('click',()=>{
-  const name=$('#preset-name').value.trim();
-  if(!name){$('#preset-name').style.borderColor='var(--danger)';setTimeout(()=>$('#preset-name').style.borderColor='',1000);return}
-  const list=getPresets();
-  list.push({name,date:new Date().toISOString(),data:serializePreset()});
-  savePresets(list);
-  $('#preset-name').value='';
-  renderPresets();
-});
-
-renderPresets();
-
-function updateExportUI(){
-  const sel=$('#export-slot-select');sel.innerHTML='';
-  const hasData=S.slots.some(s=>s.data?.length);
-  $('#export-section').style.display=hasData?'block':'none';
-  S.slots.forEach((sl,i)=>{
-    if(!sl.data?.length)return;
-    const cat=CATALOG[sl.source];
-    const opt=document.createElement('option');opt.value=sl.id;opt.textContent=`${i+1}. ${cat.label}`;sel.appendChild(opt);
-  });
-}
-
-function getExportData(){
-  const slotId=parseInt($('#export-slot-select').value);
-  const slot=S.slots.find(s=>s.id===slotId);
-  if(!slot?.data?.length)return null;
-  const startPct=Math.max(0,Math.min(99,parseInt($('#export-start').value)||0));
-  const endPct=Math.max(1,Math.min(100,parseInt($('#export-end').value)||100));
-  const startIdx=Math.floor(slot.data.length*startPct/100);
-  const endIdx=Math.max(startIdx+1,Math.floor(slot.data.length*endPct/100));
-  const rawVals=slot.data.slice(startIdx,endIdx).map(d=>d.value).filter(v=>v!==null&&!isNaN(v));
-  if(!rawVals.length)return null;
-  return {slot,rawVals,startPct,endPct};
-}
-
-$('#export-wav-btn').addEventListener('click',()=>{
-  const d=getExportData();if(!d)return;
-  const{slot,rawVals,startPct,endPct}=d;
-  const mn=slot.viewMin,mx=slot.viewMax,rng=mx-mn||1;
-  const bipolar=rawVals.map(v=>{let n=(v-mn)/rng;return Math.max(-1,Math.min(1,(n*2)-1))});
-  const wt=interpolateArray(bipolar,2048);
-  const blob=createFloat32Wav(wt);
-  const city=S.city.split(',')[0].replace(/\s+/g,'_');
-  const src=CATALOG[slot.source].label.replace(/\s+/g,'_');
-  triggerDL(blob,`NatureMIDI_${city}_${src}_${startPct}-${endPct}_WT.wav`);
-});
-
-$('#export-json-btn').addEventListener('click',()=>{
-  const d=getExportData();if(!d)return;
-  const{slot,rawVals,startPct,endPct}=d;
-  const mn=slot.viewMin,mx=slot.viewMax,rng=mx-mn||1;
-  const unipolar=rawVals.map(v=>Math.max(0,Math.min(1,(v-mn)/rng)));
-  const blob=new Blob([JSON.stringify(unipolar,null,2)],{type:'application/json'});
-  const city=S.city.split(',')[0].replace(/\s+/g,'_');
-  const src=CATALOG[slot.source].label.replace(/\s+/g,'_');
-  triggerDL(blob,`NatureMIDI_${city}_${src}_${startPct}-${endPct}_LFO.json`);
-});
-
-// ═══════════════════════════════════════════
-// INIT RENDER
-// ═══════════════════════════════════════════
-renderSlots();renderMappings();
-</script>
-
-</body>
-</html>
+function renderMappings() {
+    const area = $('#mappings-area'); area.innerHTML = '';
+    S.slots.forEach(sl => {
+        sl.mappings.forEach(m => {
+            const card = document.createElement('div'); card.className = 'map-card';
+            card.innerHTML = `
+                <div style="display:flex; gap:5px; align-items:center;">
+                    <span style="color:${sl.color}; font-size:12px">■</span>
+                    <span style="font-size:10px;">Slot ${S.slots.indexOf(sl)+1}</span>
+                    <span style="font-size:9px; margin-left:auto;">CC:</span>
+                    <input type="number" value="${m.cc}" min="0" max="127" style="width:35px" onchange="updateMap(${sl.id}, ${m.id}, 'cc', this.value)">
+                    <span style="font-size:9px;">Ch:</span>
+                    <input type="number" value="${m.channel}" min="1" max="16" style="width:35px" onchange="update
