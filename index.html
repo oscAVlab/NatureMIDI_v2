@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NatureMIDI - Cosmic Engine</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0E0D11;--bg2:#16151C;--bg3:#1A1922;--border:#1E1D24;--border2:#2A2930;--text:#E2E0D8;--text2:#7A7980;--text3:#5A5960;--text4:#3A3940;--accent:#9A8AFF;--accent-bg:rgba(154,138,255,0.08);--accent-border:rgba(154,138,255,0.19);--danger:#E8593C;--clock:#F2A623}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans','Helvetica Neue',sans-serif;font-size:12px}
+#header{border-bottom:1px solid var(--border);padding:5px 14px;display:flex;align-items:center;justify-content:space-between;height:36px;gap:8px}
+#header h1{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:300;letter-spacing:2px;color:var(--accent);white-space:nowrap}
+.hdr-mid{display:flex;align-items:center;gap:6px;flex:1;justify-content:center}
+.hdr-right{display:flex;align-items:center;gap:6px}
+.midi-dot{width:6px;height:6px;border-radius:50%;display:inline-block}
+.midi-lbl{font-size:10px;color:var(--text3);white-space:nowrap}
+#app{display:grid;grid-template-columns:220px 1fr 240px;height:calc(100vh - 36px)}
+.panel{padding:8px;display:flex;flex-direction:column;gap:6px;overflow-y:auto}
+.panel::-webkit-scrollbar{width:3px}
+.panel::-webkit-scrollbar-thumb{background:var(--border2);border-radius:1px}
+.panel-left{border-right:1px solid var(--border)}
+.panel-right{border-left:1px solid var(--border);gap:4px}
+.panel-center{gap:4px}
+.label{display:block;font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;font-weight:500}
+input[type="text"],input[type="number"],input[type="date"],select{background:var(--bg2);border:1px solid var(--border2);border-radius:3px;padding:4px 6px;color:var(--text);font-size:11px;outline:none;font-family:inherit;width:100%}
+select{cursor:pointer}
+input[type="number"]{-moz-appearance:textfield}
+input[type="number"]::-webkit-inner-spin-button{-webkit-appearance:none}
+input:focus,select:focus{border-color:var(--accent-border)}
+.btn{background:var(--accent-bg);border:1px solid var(--accent-border);border-radius:4px;padding:4px 10px;color:var(--accent);font-size:11px;cursor:pointer;font-family:inherit;font-weight:500}
+.btn:hover{background:rgba(154,138,255,0.14)}
+.btn-sm{background:transparent;border:1px solid var(--border2);border-radius:3px;padding:2px 5px;color:var(--text2);font-size:10px;cursor:pointer;font-family:inherit}
+.btn-sm:hover{border-color:var(--text3)}
+.btn-sm.active{background:var(--accent-bg);color:var(--accent);border-color:var(--accent-border)}
+.row{display:flex;gap:4px}
+.row-center{display:flex;align-items:center;gap:5px}
+.search-results{background:var(--bg2);border:1px solid var(--border2);border-radius:3px;margin-top:2px;overflow:hidden;position:absolute;z-index:10;width:200px}
+.search-result{padding:4px 8px;cursor:pointer;font-size:11px;border-bottom:1px solid var(--border);color:#B0AFA8}
+.search-result:hover{background:var(--border)}
+.slot{background:var(--bg2);border:1px solid var(--border2);border-radius:4px;padding:6px;margin-bottom:4px;position:relative}
+.slot-remove{position:absolute;top:4px;right:5px;font-size:9px;color:var(--text4);cursor:pointer;padding:2px 4px}
+.slot-remove:hover{color:var(--danger)}
+.chart-wrap{flex:1;min-height:80px;max-height:30vh;display:flex;flex-direction:column;margin-bottom:5px;}
+.chart-header{font-size:10px;margin-bottom:2px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.chart-canvas-wrap{flex:1;min-height:0;position:relative}
+.chart-canvas-wrap canvas{position:absolute;top:0;left:0;width:100%;height:100%}
+.empty-state{flex:1;display:flex;align-items:center;justify-content:center;color:var(--text4);font-size:14px;font-family:'Cormorant Garamond',serif}
+.map-card{background:var(--bg3);border-radius:4px;padding:5px 6px;margin-bottom:3px;border:1px solid var(--border)}
+.info{font-size:10px;color:var(--text3)}
+</style>
+</head>
+<body>
+
+<div id="header">
+  <h1>NatureMIDI</h1>
+  <div class="hdr-right">
+    <span class="midi-lbl">Out:</span>
+    <select id="midi-output-select" style="width:120px;font-size:10px;padding:3px 4px"></select>
+    <span class="midi-dot" id="midi-dot"></span>
+  </div>
+</div>
+
+<div id="app">
+  <div class="panel panel-left">
+    <div>
+      <label class="label">Ubicación</label>
+      <div class="row">
+        <input type="text" id="city-input" value="Quito" placeholder="Ciudad...">
+        <button class="btn-sm" id="city-search-btn" style="flex-shrink:0;width:20px">→</button>
+      </div>
+      <div id="search-results"></div>
+      <div class="info" style="margin-top:1px" id="location-info">Quito (-0.18, -78.47)</div>
+    </div>
+    <div>
+      <label class="label">Rango</label>
+      <div class="row"><input type="date" id="date-start"><input type="date" id="date-end"></div>
+    </div>
+    <div class="row">
+      <button class="btn" id="fetch-btn" style="flex:1">Obtener datos</button>
+      <button class="btn-sm" id="add-slot-btn" title="Agregar slot">+ Slot</button>
+    </div>
+    <div id="error-box" style="display:none; color:var(--danger); font-size:10px;"></div>
+    
+    <label class="label" style="margin-top:10px">Slots</label>
+    <div id="slots-area"></div>
+  </div>
+
+  <div class="panel panel-center">
+    <div class="row-center" style="margin-bottom:5px;">
+      <button class="btn" id="play-btn" style="width:26px;padding:3px 0;font-size:9px">▶</button>
+      <button class="btn-sm" id="stop-btn" style="font-size:10px">■</button>
+      <div class="info" style="margin-left:auto" id="playback-info">Velocidad: 1x</div>
+    </div>
+    <div id="charts-area" style="flex:1;display:flex;flex-direction:column;gap:2px;min-height:0">
+      <div class="empty-state" id="empty-state">Configura slots y presiona "Obtener datos"</div>
+    </div>
+  </div>
+
+  <div class="panel panel-right">
+    <label class="label" style="letter-spacing:1.5px">Mapeos MIDI CC</label>
+    <div id="mappings-area" style="flex:1;overflow-y:auto"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+<script>
+// ═══════════════════════════════════════════
+// 1. CATALOG & CONSTANTS
+// ═══════════════════════════════════════════
+const CATALOG = {
+  temperature: { cat:'Clima', label:'Temperatura', color:'#E8593C', param:'temperature_2m' },
+  humidity: { cat:'Clima', label:'Humedad', color:'#7B93DB', param:'relative_humidity_2m' },
+  wind_speed: { cat:'Clima', label:'Viento vel.', color:'#5DCAA5', param:'wind_speed_10m' },
+  uv_index: { cat:'Radiación', label:'Índice UV', color:'#F2A623', param:'uv_index' },
+  solar_rad: { cat:'Radiación', label:'Radiación solar', color:'#FCDE5A', param:'direct_radiation' }
+};
+
+const SLOT_COLORS = ['#E8593C','#5DCAA5','#9A8AFF','#F2A623','#7B93DB'];
+const $ = s => document.querySelector(s);
+let nextSlotId = 1, nextMapId = 100;
+
+// ═══════════════════════════════════════════
+// 2. STATE
+// ═══════════════════════════════════════════
+const S = {
+  city: 'Quito', lat: -0.1807, lon: -78.4678,
+  slots: [
+    { id: nextSlotId++, source: 'temperature', color: SLOT_COLORS[0], data: null, viewMin: null, viewMax: null, mappings: [
+        { id: nextMapId++, cc: 1, channel: 1, outMin: 0, outMax: 127, enabled: true }
+    ]}
+  ],
+  playing: false, playhead: 0, playInterval: null,
+  midiAccess: null, midiOutputId: '', charts: {}
+};
+
+// Fechas por defecto (Últimos 7 días)
+const today = new Date(), weekAgo = new Date(today);
+weekAgo.setDate(weekAgo.getDate()-7);
+$('#date-start').value = weekAgo.toISOString().split('T')[0];
+$('#date-end').value = today.toISOString().split('T')[0];
+
+// ═══════════════════════════════════════════
+// 3. COSMIC HYBRID ENGINE (Matemática Musical)
+// ═══════════════════════════════════════════
+function extractHarmonics(dataArray) {
+    if (!dataArray || dataArray.length < 2) return 1;
+    let sum = 0;
+    for(let i=0; i<dataArray.length; i++) sum += dataArray[i].value; 
+    let mean = sum / dataArray.length;
+    
+    let crossings = 0;
+    let isAbove = dataArray[0].value > mean;
+    for(let i=1; i<dataArray.length; i++) {
+        let currentlyAbove = dataArray[i].value > mean;
+        if (currentlyAbove !== isAbove) { crossings++; isAbove = currentlyAbove; }
+    }
+    return Math.max(1, Math.round(crossings / 2));
+}
+
+function calculateHybridCosmicData(periodInSeconds, dataArray) {
+    if(!periodInSeconds || periodInSeconds <= 0) return null;
+    const NORMALIZED_BASE_HZ = 32; // C1
+    const harmonicMultiplier = extractHarmonics(dataArray);
+    const harmonicHz = NORMALIZED_BASE_HZ * harmonicMultiplier;
+    
+    let realTimeBaseHz = 1 / periodInSeconds;
+    while (realTimeBaseHz < 30) realTimeBaseHz *= 2; 
+    
+    const transpositionRatio = realTimeBaseHz / NORMALIZED_BASE_HZ;
+    const finalRootHz = NORMALIZED_BASE_HZ * transpositionRatio;
+    const finalHarmonicHz = harmonicHz * transpositionRatio;
+    
+    const noteNames = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+    const getNote = hz => noteNames[Math.round(69 + 12 * Math.log2(hz / 440)) % 12];
+    
+    let f_light = finalHarmonicHz;
+    while (f_light < 400e12) f_light *= 2; 
+    const wavelengthNm = (299792458 / f_light) * 1e9;
+
+    return { 
+        baseNote: getNote(finalRootHz), 
+        baseHz: finalRootHz.toFixed(1),
+        harmonicNote: getNote(finalHarmonicHz),
+        harmonicMult: harmonicMultiplier,
+        colorHex: wavelengthToRGB(wavelengthNm) 
+    };
+}
+
+function wavelengthToRGB(wl) {
+    let R, G, B;
+    if (wl >= 380 && wl < 440) { R = -(wl - 440) / (440 - 380); G = 0.0; B = 1.0; } 
+    else if (wl >= 440 && wl < 490) { R = 0.0; G = (wl - 440) / (490 - 440); B = 1.0; } 
+    else if (wl >= 490 && wl < 510) { R = 0.0; G = 1.0; B = -(wl - 510) / (510 - 490); } 
+    else if (wl >= 510 && wl < 580) { R = (wl - 510) / (580 - 510); G = 1.0; B = 0.0; } 
+    else if (wl >= 580 && wl < 645) { R = 1.0; G = -(wl - 645) / (645 - 580); B = 0.0; } 
+    else if (wl >= 645 && wl <= 780) { R = 1.0; G = 0.0; B = 0.0; } 
+    else { R = 0.5; G = 0.5; B = 0.5; } 
+    let intensity = wl >= 380 && wl < 420 ? 0.3 + 0.7 * (wl - 380) / 40 : (wl >= 700 && wl <= 780 ? 0.3 + 0.7 * (780 - wl) / 80 : 1.0);
+    const toHex = c => { const h = Math.round(c * intensity * 255).toString(16); return h.length===1?'0'+h:h; };
+    return `#${toHex(R)}${toHex(G)}${toHex(B)}`;
+}
+
+// ═══════════════════════════════════════════
+// 4. MIDI INIT
+// ═══════════════════════════════════════════
+if(navigator.requestMIDIAccess) {
+  navigator.requestMIDIAccess({sysex: false}).then(a => {
+      S.midiAccess = a; updMIDI(); a.onstatechange = updMIDI;
+  }).catch(() => $('#midi-dot').style.background='var(--danger)');
+}
+
+function updMIDI() {
+  const oSel = $('#midi-output-select'), outs = Array.from(S.midiAccess.outputs.values());
+  oSel.innerHTML = '';
+  if(!outs.length) { oSel.innerHTML = '<option value="">No MIDI</option>'; $('#midi-dot').style.background='var(--danger)'; }
+  else { 
+      outs.forEach(o => oSel.innerHTML += `<option value="${o.id}">${o.name}</option>`);
+      S.midiOutputId = outs[0].id; $('#midi-dot').style.background='#5DCAA5';
+  }
+}
+$('#midi-output-select').addEventListener('change', e => S.midiOutputId = e.target.value);
+
+function sendCC(channel, cc, value) {
+    if(!S.midiAccess || !S.midiOutputId) return;
+    const out = S.midiAccess.outputs.get(S.midiOutputId);
+    if(out) out.send([0xB0 + (channel - 1), cc, value]);
+}
+
+// ═══════════════════════════════════════════
+// 5. DATA FETCHING (OpenMeteo)
+// ═══════════════════════════════════════════
+$('#city-search-btn').addEventListener('click', async () => {
+    const q = $('#city-input').value.trim(); if(!q) return;
+    try {
+        const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=es`);
+        const j = await r.json(); const box = $('#search-results'); box.innerHTML = '';
+        if(j.results?.length) {
+            j.results.forEach(res => {
+                const d = document.createElement('div'); d.className = 'search-result';
+                d.textContent = `${res.name}, ${res.country || ''}`;
+                d.addEventListener('click', () => {
+                    S.lat = res.latitude; S.lon = res.longitude; S.city = res.name;
+                    $('#city-input').value = res.name;
+                    $('#location-info').textContent = `${S.city} (${S.lat.toFixed(2)}, ${S.lon.toFixed(2)})`;
+                    box.innerHTML = '';
+                });
+                box.appendChild(d);
+            });
+        }
+    } catch(e) {}
+});
+
+$('#fetch-btn').addEventListener('click', async () => {
+    const start = $('#date-start').value, end = $('#date-end').value;
+    const params = [...new Set(S.slots.map(s => CATALOG[s.source].param))].join(',');
+    if(!params) return;
+
+    $('#fetch-btn').textContent = 'Cargando...';
+    try {
+        const url = `https://archive-api.open-meteo.com/v1/archive?latitude=${S.lat}&longitude=${S.lon}&start_date=${start}&end_date=${end}&hourly=${params}&timezone=auto`;
+        const res = await fetch(url);
+        const data = await res.json();
+        
+        if(!data.hourly) throw new Error("No hay datos para esta fecha");
+
+        S.slots.forEach(slot => {
+            const param = CATALOG[slot.source].param;
+            if (data.hourly[param]) {
+                const times = data.hourly.time;
+                const vals = data.hourly[param];
+                const formatted = [];
+                for(let i=0; i<times.length; i++) {
+                    if(vals[i] !== null) formatted.push({time: times[i], value: vals[i]});
+                }
+                slot.data = formatted;
+                slot.viewMin = Math.min(...formatted.map(d=>d.value));
+                slot.viewMax = Math.max(...formatted.map(d=>d.value));
+            }
+        });
+        $('#empty-state').style.display = 'none';
+        renderSlots(); renderCharts();
+    } catch (e) {
+        alert("Error al obtener datos. Intenta otro rango.");
+    }
+    $('#fetch-btn').textContent = 'Obtener datos';
+});
+
+// ═══════════════════════════════════════════
+// 6. UI RENDERING
+// ═══════════════════════════════════════════
+function renderSlots() {
+  const startD = new Date($('#date-start').value), endD = new Date($('#date-end').value);
+  const periodSeconds = (endD.getTime() - startD.getTime()) / 1000;
+
+  const area = $('#slots-area'); area.innerHTML = '';
+  S.slots.forEach((slot, idx) => {
+      let infoBadge = '';
+      if(slot.data && slot.data.length > 0) {
+          const cosmicData = calculateHybridCosmicData(periodSeconds, slot.data);
+          if (cosmicData) {
+              slot.color = cosmicData.colorHex;
+              infoBadge = `<span style="font-size:9px; background:${slot.color}15; color:${slot.color}; padding:2px 4px; border-radius:3px; border: 1px solid ${slot.color}40; margin-left:4px;">
+                Root: ${cosmicData.baseNote} (${cosmicData.baseHz}Hz) | Peak: ${cosmicData.harmonicMult}x (${cosmicData.harmonicNote})
+              </span>`;
+          }
+      }
+
+      const div = document.createElement('div'); div.className = 'slot';
+      div.style.borderLeft = `2px solid ${slot.color}`;
+      
+      const hdr = document.createElement('div'); hdr.style.cssText = 'display:flex;align-items:center;margin-bottom:3px';
+      hdr.innerHTML = `<span style="font-size:10px;font-weight:600;margin-right:5px;">${idx+1}</span> ${infoBadge}`;
+      
+      const sel = document.createElement('select'); sel.style.cssText = 'flex:1;font-size:9px;margin-top:4px';
+      Object.entries(CATALOG).forEach(([key, src]) => {
+          const opt = document.createElement('option'); opt.value = key; opt.textContent = src.label;
+          if(key === slot.source) opt.selected = true;
+          sel.appendChild(opt);
+      });
+      sel.addEventListener('change', e => { slot.source = e.target.value; slot.data = null; renderSlots(); });
+      
+      div.appendChild(hdr); div.appendChild(sel); area.appendChild(div);
+  });
+  renderMappings();
+}
+
+function renderMappings() {
+    const area = $('#mappings-area'); area.innerHTML = '';
+    S.slots.forEach(sl => {
+        sl.mappings.forEach(m => {
+            const card = document.createElement('div'); card.className = 'map-card';
+            card.innerHTML = `
+                <div style="display:flex; gap:5px; align-items:center;">
+                    <span style="color:${sl.color}; font-size:12px">■</span>
+                    <span style="font-size:10px;">Slot ${S.slots.indexOf(sl)+1}</span>
+                    <span style="font-size:9px; margin-left:auto;">CC:</span>
+                    <input type="number" value="${m.cc}" min="0" max="127" style="width:35px" onchange="updateMap(${sl.id}, ${m.id}, 'cc', this.value)">
+                    <span style="font-size:9px;">Ch:</span>
+                    <input type="number" value="${m.channel}" min="1" max="16" style="width:35px" onchange="updateMap(${sl.id}, ${m.id}, 'channel', this.value)">
+                </div>
+            `;
+            area.appendChild(card);
+        });
+    });
+}
+window.updateMap = (sId, mId, prop, val) => {
+    const slot = S.slots.find(s => s.id === sId);
+    if(slot) { const map = slot.mappings.find(m => m.id === mId); if(map) map[prop] = Number(val); }
+};
+
+$('#add-slot-btn').addEventListener('click', () => {
+    if(S.slots.length >= 5) return;
+    S.slots.push({ id: nextSlotId++, source: 'humidity', color: SLOT_COLORS[S.slots.length%5], data: null, mappings: [{ id: nextMapId++, cc: 10, channel: 1, outMin: 0, outMax: 127, enabled: true }]});
+    renderSlots();
+});
+
+function renderCharts() {
+    const area = $('#charts-area');
+    Object.values(S.charts).forEach(c => c?.destroy()); S.charts = {};
+    area.querySelectorAll('.chart-wrap').forEach(el => el.remove());
+    
+    S.slots.forEach(slot => {
+        if(!slot.data?.length) return;
+        const wrap = document.createElement('div'); wrap.className = 'chart-wrap';
+        wrap.innerHTML = `<div class="chart-header" style="color:${slot.color}">${CATALOG[slot.source].label}</div><div class="chart-canvas-wrap"><canvas id="cc-${slot.id}"></canvas></div>`;
+        area.appendChild(wrap);
+        
+        const vals = slot.data.map(d=>d.value), labels = slot.data.map(d=>d.time);
+        const ctx = document.getElementById(`cc-${slot.id}`);
+        S.charts[slot.id] = new Chart(ctx, {
+            type: 'line', data: { labels, datasets: [{ data: vals, borderColor: slot.color, borderWidth: 1.5, pointRadius: 0, tension: 0.3 }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { display: false }, y: { ticks:{ font:{size:8} } } } }
+        });
+    });
+}
+
+// ═══════════════════════════════════════════
+// 7. PLAYBACK & MIDI LOOP
+// ═══════════════════════════════════════════
+$('#play-btn').addEventListener('click', () => { S.playing = true; S.playhead = 0; loop(); });
+$('#stop-btn').addEventListener('click', () => { S.playing = false; cancelAnimationFrame(S.playInterval); });
+
+function loop() {
+    if(!S.playing) return;
+    let maxLen = 0;
+    S.slots.forEach(sl => { if(sl.data && sl.data.length > maxLen) maxLen = sl.data.length; });
+    
+    if(maxLen > 0) {
+        S.playhead += 0.5; // Velocidad de reproducción base
+        if(S.playhead >= maxLen) S.playhead = 0;
+        
+        S.slots.forEach(slot => {
+            if(!slot.data || slot.data.length === 0) return;
+            const idx = Math.floor(S.playhead) % slot.data.length;
+            const val = slot.data[idx].value;
+            
+            // Normalize 0.0 to 1.0
+            const norm = (val - slot.viewMin) / (slot.viewMax - slot.viewMin || 1);
+            
+            slot.mappings.forEach(m => {
+                if(!m.enabled) return;
+                const midiVal = Math.round(m.outMin + norm * (m.outMax - m.outMin));
+                sendCC(m.channel, m.cc, midiVal);
+            });
+        });
+    }
+    S.playInterval = requestAnimationFrame(loop);
+}
+
+// Inicialización
+renderSlots();
+</script>
+</body>
+</html>
