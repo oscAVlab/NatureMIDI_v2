@@ -183,32 +183,6 @@ input:focus,select:focus{border-color:var(--accent-border)}
 <div style="font-family:'Roboto Mono',monospace;font-size:9px;color:var(--text3);line-height:1.5" id="cv-status">Motor inactivo</div>
 </div>
 
-<div style="border-top:1px solid var(--border);padding-top:5px">
-<label class="label">Carta astral · Acorde</label>
-<div class="row" style="margin-bottom:3px">
-<input type="datetime-local" id="natal-datetime" style="flex:1;font-size:9px;padding:2px 3px">
-</div>
-<div class="row" style="margin-bottom:3px">
-<button class="btn-sm" id="natal-calc-btn" style="flex:1">Calcular carta</button>
-</div>
-<div id="natal-chart-result"></div>
-<div class="row" style="margin:4px 0;gap:4px;align-items:center">
-<div style="display:flex;gap:2px" id="natal-mode-toggle">
-<button class="btn-sm active" data-mode="chroma" style="font-size:8px;padding:2px 5px" title="Cada signo zodiacal = una nota cromática fija (12 notas)">Cromático</button>
-<button class="btn-sm" data-mode="cont" style="font-size:8px;padding:2px 5px" title="El grado exacto dentro del signo también afecta la afinación (microtonal)">Continuo</button>
-</div>
-<input type="number" id="natal-root-hz" value="130.81" step="0.01" style="width:52px;font-size:9px;text-align:center" title="Nota base en Hz (default: C3 = 130.81Hz)">
-</div>
-<div class="row" style="margin-bottom:4px;gap:4px;align-items:center">
-<button class="btn-sm active" id="natal-spread-btn" style="font-size:8px;padding:2px 5px" title="Si dos cuerpos caen muy cerca en altura, sube el más agudo una octava para que el acorde se escuche más claro">Spread ✨</button>
-<span style="font-size:9px;color:var(--text3);white-space:nowrap">gap mín</span>
-<input type="range" id="natal-spread-gap" value="1.5" min="0.5" max="6" step="0.1" style="flex:1;min-width:0">
-<span style="font-size:9px;color:var(--text3);min-width:26px;text-align:right" id="natal-spread-gap-val">1.5</span>
-</div>
-<button class="btn" id="natal-play-btn" style="width:100%" disabled>🔊 Escuchar acorde</button>
-<button class="btn" id="natal-export-btn" style="width:100%;margin-top:3px" disabled>⬇ Exportar wavetable del acorde</button>
-</div>
-
 <div id="export-section" style="display:none;border-top:1px solid var(--border);padding-top:4px">
 <label class="label">Exportar onda</label>
 <div class="row" style="margin-bottom:3px">
@@ -614,7 +588,6 @@ lastSent:{},charts:{},playInterval:null,nextId:200
 // ═══════════════════════════════════════════
 const today=new Date(),weekAgo=new Date(today);weekAgo.setDate(weekAgo.getDate()-7);
 $('#date-start').value=fmt(weekAgo);$('#date-end').value=fmt(today);
-(function(){const n=new Date();n.setMinutes(n.getMinutes()-n.getTimezoneOffset());$('#natal-datetime').value=n.toISOString().slice(0,16)})();
 function fmt(d){return d.toISOString().split('T')[0]}
 function fmtH(iso){const d=new Date(iso);return d.getDate()+'d'+String(d.getHours()).padStart(2,'0')+'h'}
 const MONTHS_ES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
@@ -952,95 +925,6 @@ const M=(357.5291+0.98560028*(J-1))*Math.PI/180;
 return Math.round((1.00014-0.01671*Math.cos(M)-0.00014*Math.cos(2*M))*10000)/10000;
 }
 
-// ═══════════════════════════════════════════
-// CARTA ASTRAL — posiciones planetarias + acorde
-// ═══════════════════════════════════════════
-const ZODIAC=['Aries','Tauro','Géminis','Cáncer','Leo','Virgo','Libra','Escorpio','Sagitario','Capricornio','Acuario','Piscis'];
-const NATAL_BODIES=[{name:'Sol',body:'Sun'},{name:'Luna',body:'Moon'},{name:'Mercurio',body:'Mercury'},{name:'Venus',body:'Venus'},{name:'Marte',body:'Mars'},{name:'Júpiter',body:'Jupiter'},{name:'Saturno',body:'Saturn'},{name:'Urano',body:'Uranus'},{name:'Neptuno',body:'Neptune'},{name:'Plutón',body:'Pluto'}];
-let natalChart=null,natalMode='chroma',spreadEnabled=true;
-function getSpreadSemitones(){
-if(!natalChart)return[];
-let arr=natalChart.map(b=>({name:b.name,semitone:natalMode==='chroma'?Math.floor(b.lon/30):b.lon/30}));
-if(!spreadEnabled)return arr;
-const minGap=Math.max(0.1,Number($('#natal-spread-gap').value)||1.5);
-let changed=true,iter=0;
-while(changed&&iter<50){
-changed=false;
-arr.sort((a,b)=>a.semitone-b.semitone);
-for(let i=1;i<arr.length;i++){
-if(arr[i].semitone-arr[i-1].semitone<minGap){arr[i].semitone+=12;changed=true}
-}
-iter++;
-}
-return arr;
-}
-function calcNatalChart(){
-const dtVal=$('#natal-datetime').value;
-const d=dtVal?new Date(dtVal):new Date();
-const at=Astronomy.MakeTime(d);
-natalChart=NATAL_BODIES.map(b=>{
-const ecl=Astronomy.Ecliptic(Astronomy.GeoVector(Astronomy.Body[b.body],at,true));
-const lon=((ecl.elon%360)+360)%360;
-const signIdx=Math.floor(lon/30);
-return{name:b.name,lon,sign:ZODIAC[signIdx],signDeg:lon-signIdx*30};
-});
-renderNatalChart();
-$('#natal-play-btn').disabled=false;
-$('#natal-export-btn').disabled=false;
-}
-function renderNatalChart(){
-if(!natalChart)return;
-$('#natal-chart-result').innerHTML=natalChart.map(b=>`<div style="display:flex;justify-content:space-between;font-family:'Roboto Mono',monospace;font-size:9px;padding:2px 0;border-bottom:1px solid var(--border)"><span style="color:var(--text2)">${b.name}</span><span style="color:var(--text3)">${b.sign} ${b.signDeg.toFixed(1)}°</span></div>`).join('');
-}
-async function playAstralChord(){
-if(!natalChart)return;
-if(!window._chordCtx)window._chordCtx=new(window.AudioContext||window.webkitAudioContext)();
-const ctx=window._chordCtx;await ctx.resume();
-const now=ctx.currentTime,dur=3.5;
-const rootHz=Math.max(20,Number($('#natal-root-hz').value)||130.81);
-const spread=getSpreadSemitones();
-const n=spread.length,peakGain=Math.min(0.18,0.9/n);
-spread.forEach(b=>{
-const freq=rootHz*Math.pow(2,b.semitone/12);
-const osc=ctx.createOscillator();osc.type='sine';osc.frequency.value=freq;
-const g=ctx.createGain();g.gain.setValueAtTime(0,now);
-g.gain.linearRampToValueAtTime(peakGain,now+0.25);
-g.gain.linearRampToValueAtTime(peakGain*0.7,now+dur*0.6);
-g.gain.linearRampToValueAtTime(0,now+dur);
-osc.connect(g);g.connect(ctx.destination);
-osc.start(now);osc.stop(now+dur+0.1);
-});
-}
-$('#natal-calc-btn').addEventListener('click',calcNatalChart);
-$('#natal-mode-toggle').querySelectorAll('button').forEach(b=>{
-b.addEventListener('click',()=>{natalMode=b.dataset.mode;$('#natal-mode-toggle').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b))});
-});
-$('#natal-play-btn').addEventListener('click',playAstralChord);
-function exportNatalWavetable(){
-if(!natalChart)return;
-const N=2048;
-const rootHz=Math.max(20,Number($('#natal-root-hz').value)||130.81);
-const acc=new Float64Array(N);
-const spread=getSpreadSemitones();
-spread.forEach(b=>{
-const ratio=Math.pow(2,b.semitone/12); // relación armónica de esta nota respecto a la raíz
-for(let n=0;n<N;n++){
-const t=n/N; // una vuelta completa del ciclo fundamental (rootHz)
-acc[n]+=Math.sin(2*Math.PI*ratio*t);
-}
-});
-let peak=0;for(let n=0;n<N;n++)peak=Math.max(peak,Math.abs(acc[n]));
-if(peak<1e-9)peak=1;
-const out=new Float32Array(N);
-for(let n=0;n<N;n++)out[n]=(acc[n]/peak)*0.95;
-const blob=createFloat32Wav(out);
-const dtRaw=$('#natal-datetime').value||'now';
-const fname=`carta_astral_acorde_${dtRaw.replace(/[:T]/g,'-')}.wav`;
-triggerDL(blob,fname);
-}
-$('#natal-export-btn').addEventListener('click',exportNatalWavetable);
-$('#natal-spread-btn').addEventListener('click',()=>{spreadEnabled=!spreadEnabled;$('#natal-spread-btn').classList.toggle('active',spreadEnabled)});
-$('#natal-spread-gap').addEventListener('input',e=>{$('#natal-spread-gap-val').textContent=Number(e.target.value).toFixed(1)});
 
 // ═══════════════════════════════════════════
 // CHARTS
